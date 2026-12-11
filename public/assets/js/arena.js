@@ -31,7 +31,7 @@
     .map(([k, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener" aria-label="${k}">${ICONS[k]}</a>`).join("")}</div>`;
 
   /* ---------- header ---------- */
-  const NAV = [["Competir", "/rankings"], ["Eventos", "/eventos"], ["Comunidad", "/comunidad"], ["Jugar", "/como-jugar"], ["Tienda", "/tienda"]];
+  const NAV = [["Competir", "/rankings"], ["Eventos", "/eventos"], ["Comunidad", "/comunidad"], ["Jugar", "/como-jugar"], ["Tienda", "/tienda"], ["Perfil", "/perfil"]];
   const hdr = $("#site-header");
   if (hdr) {
     hdr.outerHTML = `<a class="skip" href="#main">Saltar al contenido</a>
@@ -39,6 +39,7 @@
       <a class="logo" href="/" aria-label="${esc(A.brand)} inicio"><img src="${esc(A.logo)}" data-logo alt="">GHOST <b>ARENA</b></a>
       <nav class="nav" id="nav">${NAV.map(([l, h]) => `<a href="${h}"${location.pathname.replace(/\.html$/, "").replace(/\/$/, "") === h ? ' aria-current="page"' : ""}>${l}</a>`).join("")}</nav>
       <a class="status" href="/estado" id="srv-status" title="Estado del servidor"><i></i><span>consultando…</span></a>
+      <a class="acct" id="acct" href="/auth/discord/login?next=${encodeURIComponent(location.pathname)}">${ICONS.discord}<span>Entrar</span></a>
       <a class="btn btn-gold btn-sm" href="${esc(joinUrl())}">Jugar</a>
       <button class="burger" aria-label="Menú" aria-controls="nav" aria-expanded="false"><span></span><span></span><span></span></button>
     </div></header>`;
@@ -58,7 +59,8 @@
     ftr.outerHTML = `<section class="connect"><div class="wrap">
         <div><div class="sec-num">Conéctate</div><h2 class="display">Entra a la arena</h2>
           <div class="cmd"><code id="cmd">connect ${esc(A.connect)}</code><button data-copy="connect ${esc(A.connect)}">Copiar</button></div>
-          <p class="note">Primero entra al Discord: el server usa lista de acceso. En PC abre FiveM, pulsa F8 y pega el comando.</p></div>
+          <p class="note">Primero entra al Discord: el server usa lista de acceso. En PC abre FiveM, pulsa F8 y pega el comando.</p>
+          <p class="dc-line" data-dc-line hidden></p></div>
         <div class="hero-cta"><a class="btn btn-gold" href="${esc(joinUrl())}">Jugar ahora</a><a class="btn btn-ghost" href="${esc(A.discord)}" target="_blank" rel="noopener">Discord</a></div>
       </div></section>
       <footer class="ftr"><div class="wrap">
@@ -124,8 +126,8 @@
         <article class="card prod"><span class="tag">${esc(p.tag)}</span>
           <div class="env"><img src="${esc(A.logo)}" data-logo alt=""></div>
           <h3>${esc(p.name)}</h3><div class="price">${esc(p.price)}</div><p>${esc(p.desc)}</p>
-          <a class="btn btn-ghost btn-sm" href="${esc(A.discord)}" target="_blank" rel="noopener">Comprar por Discord</a>
-        </article>`).join("");
+          <a class="btn btn-ghost btn-sm" href="${esc(A.store.buyUrl || A.discord)}" target="_blank" rel="noopener">Comprar con el bot</a>
+        </article>`).join("") + (A.store.botCommand ? `<p class="bot-note">En Discord usa <code>${esc(A.store.botCommand)}</code>${A.store.botChannel ? ` en <b>${esc(A.store.botChannel)}</b>` : ""}, paga y el staff aprueba. Las coins llegan a tu cuenta vinculada con Discord.</p>` : "");
     },
 
     community(el) {
@@ -181,12 +183,78 @@
         <h3 class="display" style="font-size:32px;margin:10px 0">${esc(n.title)}</h3><p class="mute">${esc(n.body)}</p></article>`).join("");
     },
 
+    discord(el) {
+      el.innerHTML = `<div class="card dc">
+        <div class="dc-id"><span class="dc-icon" data-dc="icon">${ICONS.discord}</span>
+          <div><span class="eyebrow">Discord oficial</span><div class="display dc-name" data-dc="name">GHOST ARENA</div></div></div>
+        <div class="dc-stats"><div><strong data-dc="members">—</strong>Miembros</div><div><strong data-dc="online"><i></i>—</strong>En línea</div></div>
+        <div class="hero-cta" style="margin:0"><a class="btn btn-gold" data-dc="invite" href="${esc(A.discord)}" target="_blank" rel="noopener">Unirme al Discord</a></div>
+      </div>`;
+    },
+
+    async profile(el) {
+      const err = new URLSearchParams(location.search).get("error");
+      const ERR = { cancelado: "Cancelaste el inicio de sesión.", estado_invalido: "La sesión caducó, vuelve a intentarlo.", token: "Discord no aceptó el login. Revisa el Client Secret y la Redirect URI.", usuario: "No se pudo leer tu usuario de Discord.", discord: "Discord no respondió, intenta de nuevo.", no_configurado: "El login con Discord aún no está configurado en el servidor." };
+      const me = await getMe();
+      if (!me) {
+        el.innerHTML = `<div class="card prof-empty">${err ? `<p class="alert">${esc(ERR[err] || "Error al iniciar sesión.")}</p>` : ""}
+          <span class="dc-icon big">${ICONS.discord}</span>
+          <h2 class="display">Entra con Discord</h2>
+          <p class="mute">Tu cuenta de Discord es tu cuenta de la arena: perfil, compras con el bot y acceso al server.</p>
+          <a class="btn btn-gold" href="/auth/discord/login?next=/perfil">${ICONS.discord} Entrar con Discord</a></div>`;
+        return;
+      }
+      const m = me.member;
+      el.innerHTML = `<div class="card prof">
+          <img class="prof-ava" src="${esc(me.avatar)}" alt="" width="112" height="112">
+          <div class="prof-main"><span class="eyebrow">Tu perfil</span>
+            <h2 class="display">${esc(me.name)}</h2><div class="mono mute">@${esc(me.username)}</div>
+            <div class="cmd" style="max-width:420px"><code class="noprompt">ID ${esc(me.id)}</code><button data-copy="${esc(me.id)}">Copiar ID</button></div>
+          </div>
+          <a class="btn btn-ghost btn-sm" href="/auth/logout">Cerrar sesión</a>
+        </div>
+        <div class="prof-grid">
+          <div class="card prof-box">${m ? `<span class="ok-dot"></span><h3>Estás en el Discord</h3><p class="mute">${m.nick ? `Apodo: <b>${esc(m.nick)}</b> · ` : ""}${m.roles} rol${m.roles === 1 ? "" : "es"}${m.joined ? ` · desde ${new Date(m.joined).toLocaleDateString("es-DO")}` : ""}</p>`
+            : `<span class="ok-dot off"></span><h3>No estás en el Discord</h3><p class="mute">Únete para entrar a la lista de acceso del server.</p><a class="btn btn-gold btn-sm" href="${esc(A.discord)}" target="_blank" rel="noopener">Unirme</a>`}</div>
+          <div class="card prof-box"><h3>Coins y tienda</h3><p class="mute">Compra con el bot en Discord${A.store.botCommand ? ` (<code>${esc(A.store.botCommand)}</code>)` : ""}. Todo se asocia a esta cuenta.</p><a class="btn btn-ghost btn-sm" href="/tienda">Ir a la tienda</a></div>
+          <div class="card prof-box"><h3>Estadísticas</h3><p class="mute">Tu MMR, rango y partidas aparecerán aquí cuando ghostdev_pvp conecte con la web.</p></div>
+        </div>`;
+    },
+
     "status-big"(el) {
       el.innerHTML = `<div class="card"><span class="mono mute">ESTADO</span><div class="v" data-live="state">—</div></div>
         <div class="card"><span class="mono mute">JUGADORES</span><div class="v" data-live="players">—</div></div>
         <div class="card"><span class="mono mute">PARTIDAS EN CURSO</span><div class="v" data-live="matches">${A.live.matches}</div></div>`;
     }
   };
+  /* ---------- Discord: sesión y stats ---------- */
+  let mePromise;
+  function getMe() {
+    mePromise ||= fetch("/api/me", { cache: "no-store", credentials: "same-origin" })
+      .then((r) => (r.ok ? r.json() : { user: null })).then((d) => d.user).catch(() => null);
+    return mePromise;
+  }
+  async function account() {
+    const a = $("#acct"); if (!a) return;
+    const me = await getMe(); if (!me) return;
+    a.href = "/perfil"; a.classList.add("in");
+    a.innerHTML = `<img src="${esc(me.avatar)}" alt="" width="26" height="26"><span>${esc(me.name)}</span>`;
+  }
+  async function discordStats() {
+    const want = $$("[data-dc],[data-dc-line]");
+    if (!want.length) return;
+    try {
+      const r = await fetch("/api/discord"); if (!r.ok) throw 0;
+      const g = await r.json(); if (g.error) throw 0;
+      $$('[data-dc="name"]').forEach((x) => g.name && (x.textContent = g.name));
+      $$('[data-dc="members"]').forEach((x) => (x.textContent = g.members != null ? nf(g.members) : "—"));
+      $$('[data-dc="online"]').forEach((x) => (x.innerHTML = `<i></i>${g.online != null ? nf(g.online) : "—"}`));
+      $$('[data-dc="icon"]').forEach((x) => g.icon && (x.innerHTML = `<img src="${esc(g.icon)}" alt="">`));
+      $$('[data-dc="invite"]').forEach((x) => g.invite && (x.href = g.invite));
+      $$("[data-dc-line]").forEach((x) => { if (g.members != null) { x.hidden = false; x.innerHTML = `${ICONS.discord}<b>${nf(g.members)}</b> miembros · <b class="on">${nf(g.online ?? 0)}</b> en línea en el Discord`; } });
+    } catch { /* sin stats: se queda el botón de invitación */ }
+  }
+
   async function boot() {
     // Si apiBase está configurado, el server devuelve un JSON con las mismas
     // claves que config.js (leaderboard, live, events, community...) y se mezcla aquí.
@@ -198,6 +266,8 @@
     }
     $$("[data-module]").forEach((el) => mods[el.dataset.module]?.(el));
     $$("img[data-logo]").forEach((i) => (i.src = A.logo));
+    account();
+    discordStats();
     $$(".rv").forEach((x) => io.observe(x));
     status();
   }

@@ -5,6 +5,7 @@ Sitio web de GHOST ARENA (PvP competitivo en FiveM · GhostDev). HTML/CSS/JS sin
 ## Estructura
 ```
 public/                 ← assets estáticos que sirve el Worker
+  perfil.html           perfil con Discord (avatar, ID, si está en el server)
   index.html            inicio (hero, top, eventos, tienda, comunidad, conectar)
   rankings.html eventos.html tienda.html como-jugar.html reglas.html estado.html comunidad.html 404.html
   assets/js/config.js   ★ TODOS los textos, links, precios, rangos, logo y datos — edita aquí
@@ -12,7 +13,10 @@ public/                 ← assets estáticos que sirve el Worker
   assets/css/arena.css  estilos (negro · blanco · amarillo oscuro)
   assets/img/logo-arena.webp   logo (flor GhostDev en amarillo); logo-ghostdev.webp = original rosa. Se elige en config.js → logo
   fonts/evogria.otf     ★ pon aquí la fuente Evogria
-src/worker.js           Worker: GET /api/status (jugadores online) + sirve public/
+src/worker.js           router del Worker
+src/status.js           GET /api/status (jugadores online)
+src/discord.js          login Discord + stats del server
+src/session.js          cookie firmada HMAC
 wrangler.jsonc          config del Worker (dominio arena.ghostdev.store incluido)
 ```
 
@@ -24,6 +28,16 @@ wrangler.jsonc          config del Worker (dominio arena.ghostdev.store incluido
 4. **Settings → Variables and Secrets**: `FIVEM_ENDPOINT` = `http://<host>:30120` (subdominio en **DNS only / nube gris**; el Worker no puede pedir a una IP directa) o `FIVEM_CFX_CODE` = código de cfx.re/join.
 
 Local: `npm i` y `npm run dev`.
+
+## Discord (login, stats y tienda)
+- Rutas: `/auth/discord/login`, `/auth/discord/callback`, `/auth/logout`, `/api/me`, `/api/discord`. Atajos: `/entrar`, `/salir`, `/discord`.
+- Ya configurado en `wrangler.jsonc`: `DISCORD_CLIENT_ID` y `DISCORD_INVITE`.
+- **Secretos que debes poner en Cloudflare** (Worker → Settings → Variables and Secrets → tipo *Secret*):
+  - `DISCORD_CLIENT_SECRET` → Discord Developer Portal → tu app → OAuth2 → Client Secret
+  - `SESSION_SECRET` → cualquier texto largo al azar (32+ caracteres)
+- En Discord Developer Portal → OAuth2 → **Redirects** agrega: `https://arena.ghostdev.store/auth/discord/callback`
+- La sesión va en una cookie firmada (30 días). No hace falta base de datos.
+- Tienda: `store.buyUrl`, `store.botCommand` y `store.botChannel` en `config.js`.
 
 ## Conectar con ghostdev_pvp
 Pon `apiBase` en `config.js`. El sitio pide `${apiBase}/site.json` y mezcla lo que devuelva (mismas claves que config: `leaderboard`, `live`, `events`, `community`). Al tener API, el sello DEMO desaparece solo.

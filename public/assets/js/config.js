@@ -17,9 +17,9 @@ window.ARENA = {
   // Link directo cfx (opcional). Si lo pones, el botón Jugar usa este.
   cfxJoin: "",
 
-  discord: "https://discord.gg/ghostdev",
+  discord: "https://discord.gg/Z2peH6mtKV",
   socials: {
-    discord: "https://discord.gg/ghostdev",
+    discord: "https://discord.gg/Z2peH6mtKV",
     tiktok: "https://www.tiktok.com/@ghostnetx",
     x: "",
     twitch: "",
@@ -118,6 +118,11 @@ window.ARENA = {
 
   store: {
     intro: "Compras coins con el bot de Discord y las canjeas en el server. Sin Tebex, sin vueltas.",
+    // A dónde manda el botón "Comprar con el bot" (canal de la tienda o la invitación)
+    // Ej. canal: "https://discord.com/channels/<ID_SERVER>/<ID_CANAL>"
+    buyUrl: "https://discord.gg/Z2peH6mtKV",
+    botCommand: "/comprar",
+    botChannel: "#tienda",
     products: [
       { id: "coins", name: "Coins", price: "desde 5 USD", desc: "La moneda de la arena. Todo lo demás se paga con esto.", tag: "Base" },
       { id: "vip", name: "VIP", price: "15 USD / mes", desc: "Cola prioritaria, tag dorado y skins de arma VIP.", tag: "Popular" },
