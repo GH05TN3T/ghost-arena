@@ -1,0 +1,8 @@
+name = "ghost-arena"
+pages_build_output_dir = "public"
+compatibility_date = "2026-12-01"
+
+[vars]
+# Pon aquí o en el panel de Cloudflare (Settings → Variables and Secrets)
+# FIVEM_ENDPOINT = "http://fivem.ghostdev.store:30120"
+# FIVEM_CFX_CODE = ""

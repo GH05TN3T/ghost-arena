@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -50 100 100">
+  <defs>
+    <path id="p" d="M0 -6 C 9 -14, 10 -34, 0 -44 C -10 -34, -9 -14, 0 -6 Z"/>
+  </defs>
+  <g fill="#fff">
+    <use href="#p"/>
+    <use href="#p" transform="rotate(60)"/>
+    <use href="#p" transform="rotate(120)"/>
+    <use href="#p" transform="rotate(180)"/>
+    <use href="#p" transform="rotate(240)"/>
+    <use href="#p" transform="rotate(300)"/>
+  </g>
+  <g fill="none" stroke="#0a0a0a" stroke-width="2.4">
+    <use href="#p" transform="rotate(30) scale(.55)"/>
+    <use href="#p" transform="rotate(90) scale(.55)"/>
+    <use href="#p" transform="rotate(150) scale(.55)"/>
+    <use href="#p" transform="rotate(210) scale(.55)"/>
+    <use href="#p" transform="rotate(270) scale(.55)"/>
+    <use href="#p" transform="rotate(330) scale(.55)"/>
+  </g>
+  <circle r="7.5" fill="#c8a02a"/>
+  <circle r="3" fill="#0a0a0a"/>
+</svg>

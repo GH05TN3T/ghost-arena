@@ -1,0 +1,2 @@
+Pon aquí evogria.otf (la fuente del server).
+Mientras no esté, el sitio usa Chakra Petch como respaldo.
