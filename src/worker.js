@@ -1,5 +1,5 @@
-// GET /api/status  →  { online, players, max, hostname, matches }
-// Cloudflare Pages Function. Variables de entorno (Settings → Variables):
+// GHOST ARENA — Worker: sirve /public (assets) y GET /api/status
+// Variables (Worker → Settings → Variables and Secrets):
 //   FIVEM_ENDPOINT  ej. "http://fivem.ghostdev.store:30120"  (registro DNS gris / solo DNS, NO IP directa)
 //   FIVEM_CFX_CODE  ej. "abc123" (código de cfx.re/join) — alternativa si no hay endpoint
 //   ARENA_MATCHES_URL (opcional) URL que devuelve { matches: n } desde ghostdev_pvp
@@ -19,7 +19,7 @@ async function get(url, ms = 4000) {
   } finally { clearTimeout(t); }
 }
 
-export async function onRequestGet({ env }) {
+async function status(env) {
   const out = { online: false, players: 0, max: 0, hostname: "GHOST ARENA", matches: null, updated: new Date().toISOString() };
   try {
     if (env.FIVEM_ENDPOINT) {
@@ -47,3 +47,14 @@ export async function onRequestGet({ env }) {
   }
   return json(out);
 }
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    if (url.pathname === "/api/status") {
+      if (request.method !== "GET") return json({ error: "method_not_allowed" }, 405);
+      return status(env);
+    }
+    return env.ASSETS.fetch(request);
+  }
+};

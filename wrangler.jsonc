@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ghost-arena",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"]
+  },
+  "routes": [
+    { "pattern": "arena.ghostdev.store", "custom_domain": true }
+  ],
+  "observability": { "enabled": true },
+  "vars": {
+    // "FIVEM_ENDPOINT": "http://fivem.ghostdev.store:30120",
+    // "FIVEM_CFX_CODE": ""
+  }
+}
