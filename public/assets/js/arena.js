@@ -255,6 +255,46 @@
     } catch { /* sin stats: se queda el botón de invitación */ }
   }
 
+
+  /* ---------- cintas 3D: movimiento continuo + scroll + ratón ---------- */
+  function tapes() {
+    const zone = $(".tapes"); if (!zone) return;
+    const tracks = $$(".marquee", zone).map((m) => {
+      const unit = m.innerHTML;
+      m.innerHTML = unit;
+      while (m.scrollWidth < innerWidth * 1.6) m.innerHTML += unit;
+      m.innerHTML += m.innerHTML; // dos mitades iguales → bucle sin saltos
+      return { m, x: 0, half: m.scrollWidth / 2, dir: Number(m.dataset.dir) || -1, speed: Number(m.dataset.speed) || 1 };
+    });
+    let vel = 0, lastY = scrollY, visible = true, last = performance.now(), mx = 0, my = 0, rx = 0, ry = 0;
+    new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(zone);
+    addEventListener("resize", () => tracks.forEach((t) => (t.half = t.m.scrollWidth / 2)));
+    zone.addEventListener("pointermove", (e) => {
+      const r = zone.getBoundingClientRect();
+      mx = (e.clientX - r.left) / r.width - 0.5; my = (e.clientY - r.top) / r.height - 0.5;
+    });
+    zone.addEventListener("pointerleave", () => (mx = my = 0));
+    const frame = (now) => {
+      const dt = Math.min(64, now - last) / 16.67; last = now;
+      const dy = scrollY - lastY; lastY = scrollY;
+      vel = vel * 0.92 + dy * 0.35;                       // inercia del scroll
+      if (visible) {
+        const boost = Math.max(-14, Math.min(14, vel));
+        for (const t of tracks) {
+          t.x += (t.dir * 1.1 * t.speed + t.dir * Math.abs(boost) * 0.8 * Math.sign(boost || 1)) * dt;
+          if (t.x <= -t.half) t.x += t.half; else if (t.x > 0) t.x -= t.half;
+          t.m.style.transform = `translate3d(${t.x.toFixed(2)}px,0,0)`;
+        }
+        rx += (my * -14 - rx) * 0.08; ry += (mx * 10 - ry) * 0.08;   // inclinación con el ratón
+        zone.style.setProperty("--rx", rx.toFixed(2) + "deg");
+        zone.style.setProperty("--ry", ry.toFixed(2) + "deg");
+        zone.style.setProperty("--k", (boost * 0.18).toFixed(2) + "deg"); // se tuercen al hacer scroll
+      }
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  }
+
   async function boot() {
     // Si apiBase está configurado, el server devuelve un JSON con las mismas
     // claves que config.js (leaderboard, live, events, community...) y se mezcla aquí.
@@ -268,6 +308,7 @@
     $$("img[data-logo]").forEach((i) => (i.src = A.logo));
     account();
     discordStats();
+    tapes();
     $$(".rv").forEach((x) => io.observe(x));
     status();
   }
