@@ -8,6 +8,10 @@ window.ARENA = {
   brand: "GHOST ARENA",
   tagline: "Aquí nadie descansa en paz.",
 
+  // Logo: versión amarilla de la arena o la flor original rosa de GhostDev
+  //   "/assets/img/logo-arena.webp"   |   "/assets/img/logo-ghostdev.webp"
+  logo: "/assets/img/logo-arena.webp",
+
   // Comando de conexión FiveM (sin "connect ")
   connect: "play.ghostdev.store",
   // Link directo cfx (opcional). Si lo pones, el botón Jugar usa este.

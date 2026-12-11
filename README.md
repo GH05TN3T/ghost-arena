@@ -10,7 +10,7 @@ public/                 ← lo que sirve Cloudflare Pages
   assets/js/config.js   ★ TODOS los textos, links, precios, rangos y datos — edita aquí
   assets/js/arena.js    render (header/footer/módulos)
   assets/css/arena.css  estilos (negro · blanco · amarillo oscuro)
-  assets/img/mark.svg   marca (cámbiala por tu logo de flor GHOST ARENA con el mismo nombre)
+  assets/img/logo-arena.webp   logo (flor GhostDev en amarillo); logo-ghostdev.webp = original rosa. Se elige en config.js → logo
   fonts/evogria.otf     ★ pon aquí la fuente Evogria
 functions/api/status.js  GET /api/status → jugadores online
 ```

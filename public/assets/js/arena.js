@@ -9,6 +9,7 @@
   const rankFor = (mmr) => [...A.ranks].reverse().find((r) => mmr >= r.min) || A.ranks[0];
   const rankBadge = (r, big) => `<span class="rank${big ? " big" : ""}" style="--c:${r.color}"><i></i>${esc(r.label)}</span>`;
   const demo = () => (A.demo ? `<span class="demo-tag">DEMO</span>` : "");
+  if (A.logo) document.documentElement.style.setProperty("--logo", `url("${A.logo}")`);
   const joinUrl = () => A.cfxJoin || `fivem://connect/${A.connect}`;
 
   function avatar(name, lg) {
@@ -35,7 +36,7 @@
   if (hdr) {
     hdr.outerHTML = `<a class="skip" href="#main">Saltar al contenido</a>
     <header class="hdr"><div class="wrap">
-      <a class="logo" href="/" aria-label="${esc(A.brand)} inicio"><img src="/assets/img/mark.svg" alt="">GHOST <b>ARENA</b></a>
+      <a class="logo" href="/" aria-label="${esc(A.brand)} inicio"><img src="${esc(A.logo)}" data-logo alt="">GHOST <b>ARENA</b></a>
       <nav class="nav" id="nav">${NAV.map(([l, h]) => `<a href="${h}"${location.pathname.replace(/\.html$/, "").replace(/\/$/, "") === h ? ' aria-current="page"' : ""}>${l}</a>`).join("")}</nav>
       <a class="status" href="/estado" id="srv-status" title="Estado del servidor"><i></i><span>consultando…</span></a>
       <a class="btn btn-gold btn-sm" href="${esc(joinUrl())}">Jugar</a>
@@ -62,7 +63,7 @@
       </div></section>
       <footer class="ftr"><div class="wrap">
         <div class="ftr-top">
-          <div class="brand"><a class="logo" href="/"><img src="/assets/img/mark.svg" alt="">GHOST <b>ARENA</b></a><p>PvP competitivo en FiveM. Temporadas, rangos por MMR, torneos semanales y premios en coins.</p>${socials()}</div>
+          <div class="brand"><a class="logo" href="/"><img src="${esc(A.logo)}" data-logo alt="">GHOST <b>ARENA</b></a><p>PvP competitivo en FiveM. Temporadas, rangos por MMR, torneos semanales y premios en coins.</p>${socials()}</div>
           ${Object.entries(cols).map(([t, ls]) => `<div><h5>${t}</h5><ul>${ls.map(([l, h]) => `<li><a href="${esc(h)}"${/^https?:/.test(h) ? ' target="_blank" rel="noopener"' : ""}>${l}</a></li>`).join("")}</ul></div>`).join("")}
         </div>
         <div class="big-word">Ghost Arena</div>
@@ -121,7 +122,7 @@
     store(el) {
       el.innerHTML = A.store.products.map((p) => `
         <article class="card prod"><span class="tag">${esc(p.tag)}</span>
-          <div class="env"><img src="/assets/img/mark.svg" alt=""></div>
+          <div class="env"><img src="${esc(A.logo)}" data-logo alt=""></div>
           <h3>${esc(p.name)}</h3><div class="price">${esc(p.price)}</div><p>${esc(p.desc)}</p>
           <a class="btn btn-ghost btn-sm" href="${esc(A.discord)}" target="_blank" rel="noopener">Comprar por Discord</a>
         </article>`).join("");
@@ -196,6 +197,7 @@
       } catch (e) { console.warn("[ARENA] API no disponible, usando datos locales", e); }
     }
     $$("[data-module]").forEach((el) => mods[el.dataset.module]?.(el));
+    $$("img[data-logo]").forEach((i) => (i.src = A.logo));
     $$(".rv").forEach((x) => io.observe(x));
     status();
   }

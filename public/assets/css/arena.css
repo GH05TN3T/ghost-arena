@@ -33,8 +33,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .hdr{position:sticky;top:0;z-index:50;background:rgba(10,10,10,.78);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
 .hdr .wrap{display:flex;align-items:center;gap:28px;height:68px}
 .logo{display:flex;align-items:center;gap:10px;font-family:var(--display);font-size:19px;letter-spacing:.04em;white-space:nowrap}
-.logo img{width:30px;height:30px;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
-.logo:hover img{transform:rotate(60deg)}
+.logo img{width:34px;height:34px;object-fit:contain;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.logo:hover img{transform:rotate(72deg)}
 .logo b{color:var(--gold);font-weight:inherit}
 .nav{display:flex;gap:4px;margin-right:auto}
 .nav a{padding:8px 12px;font-size:13px;text-transform:uppercase;letter-spacing:.12em;color:var(--mute);border-radius:var(--r);transition:color .2s,background .2s}
@@ -84,7 +84,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .band{border-bottom:1px solid var(--line);background:var(--gold);color:#0a0a0a;overflow:hidden}
 .marquee{display:flex;gap:48px;white-space:nowrap;padding:14px 0;animation:mq 30s linear infinite;width:max-content}
 .marquee span{font-family:var(--display);font-size:22px;text-transform:uppercase;display:flex;align-items:center;gap:48px}
-.marquee span::after{content:"";width:16px;height:16px;background:url("/assets/img/mark.svg") center/contain;filter:invert(1)}
+.marquee span::after{content:"";width:24px;height:24px;background:var(--logo,url("/assets/img/logo-arena.webp")) center/contain no-repeat}
 @keyframes mq{to{transform:translateX(-50%)}}
 
 .socials{display:flex;gap:8px;flex-wrap:wrap}
@@ -149,7 +149,7 @@ section.sec{padding:110px 0;border-bottom:1px solid var(--line);position:relativ
 .ev{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px}
 .ev-main{padding:40px;min-height:380px;display:flex;flex-direction:column;justify-content:space-between;background:
   linear-gradient(135deg,rgba(200,160,42,.16),transparent 55%),var(--bg2);overflow:hidden}
-.ev-main::after{content:"";position:absolute;right:-60px;bottom:-60px;width:300px;height:300px;background:url("/assets/img/mark.svg") center/contain;opacity:.07}
+.ev-main::after{content:"";position:absolute;right:-60px;bottom:-60px;width:300px;height:300px;background:var(--logo,url("/assets/img/logo-arena.webp")) center/contain no-repeat;opacity:.08}
 .ev-main h3{font-size:clamp(40px,5vw,72px);margin:14px 0 8px}
 .ev-bar{height:6px;background:var(--line);margin:14px 0 8px;position:relative}
 .ev-bar i{position:absolute;inset:0 auto 0 0;background:var(--gold)}
@@ -173,7 +173,7 @@ section.sec{padding:110px 0;border-bottom:1px solid var(--line);position:relativ
 .prod .env{height:90px;margin:22px 0 18px;position:relative}
 .prod .env::before{content:"";position:absolute;inset:0;background:linear-gradient(160deg,#1e1c18,#0e0d0c);border:1px solid var(--line2);clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}
 .prod .env::after{content:"";position:absolute;left:0;right:0;top:0;height:52%;background:linear-gradient(160deg,#25221c,#141310);clip-path:polygon(0 0,100% 0,50% 100%);border-bottom:1px solid var(--line2)}
-.prod .env img{position:absolute;left:50%;top:52%;width:34px;translate:-50% -50%;z-index:2}
+.prod .env img{position:absolute;left:50%;top:52%;width:44px;translate:-50% -50%;z-index:2}
 .prod:nth-child(3) .env::before{background:linear-gradient(160deg,#3b3115,#15120a)}
 .prod h3{font-family:var(--display);font-size:26px;text-transform:uppercase}
 .prod .price{font-family:var(--mono);color:var(--gold);font-size:14px;margin:6px 0 10px}
