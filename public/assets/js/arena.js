@@ -34,7 +34,8 @@
   const ORDER_ERR = { sin_sesion: "Entra con Discord para comprar.", demasiados_pendientes: "Ya tienes 3 pedidos pendientes. Espera a que el staff los revise.", paquete_invalido: "Ese paquete no existe.", sin_base_de_datos: "La tienda no está disponible ahora mismo." };
   const joinUrl = () => A.cfxJoin || (A.connect ? `fivem://connect/${A.connect}` : "/como-jugar");
 
-  function avatar(name, lg) {
+  function avatar(name, lg, url) {
+    if (url) return `<span class="ava ava-img${lg ? " lg" : ""}"><img src="${esc(url)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('ava-err');this.remove()"><b>${esc(String(name).replace(/[^\p{L}\p{N}]/gu, "").slice(0, 2).toUpperCase())}</b></span>`;
     let h = 0; for (const c of name) h = (h * 31 + c.charCodeAt(0)) >>> 0;
     const shades = ["#f4f2ec", "#c8a02a", "#d9d5ca", "#a8a397", "#e2bd4a"];
     const init = name.replace(/[^\p{L}\p{N}]/gu, "").slice(0, 2).toUpperCase();
@@ -115,13 +116,13 @@
         $(".lb", el).innerHTML = c ? `
           <div class="card champ">
             <div><div class="mode">${esc(label)} · #1 de la temporada</div>
-              <div class="who">${avatar(c.name, true)}<div><div class="name display">${esc(c.name)}</div><div class="clan">${c.clan ? "[" + esc(c.clan) + "] " : ""}${flag(c.country)}</div></div></div>
+              <div class="who">${avatar(c.name, true, c.avatar)}<div><div class="name display">${esc(c.name)}</div><div class="clan">${c.clan ? "[" + esc(c.clan) + "] " : ""}${flag(c.country)}</div></div></div>
               ${rankBadge(rankFor(c.points), "lg")}</div>
             <div><div class="stats"><div><strong>${nf(c.points)}</strong>Puntos</div><div><strong>${nf(c.kd, 2)}</strong>K/D</div><div><strong>${c.wr}%</strong>Victorias</div><div><strong>${nf(c.matches)}</strong>Partidas</div></div>
               <p class="prize">Si la temporada terminara hoy se lleva <b>${esc(A.season.prizePool)}</b>.</p></div>
           </div>
           <div class="card rows">${list.slice(0, 8).map((p, i) => `
-            <div class="row"><span class="pos">${String(i + 1).padStart(2, "0")}</span>${avatar(p.name)}
+            <div class="row"><span class="pos">${String(i + 1).padStart(2, "0")}</span>${avatar(p.name, false, p.avatar)}
               <span class="n">${esc(p.name)}${p.clan ? `<small>[${esc(p.clan)}]</small>` : ""}</span>
               <span class="flag">${flag(p.country)}</span>${rankIcon(rankFor(p.points).tier)}<span class="mmr">${nf(p.points)}</span></div>`).join("")}
             <div style="padding:16px 14px 10px"><a class="link-arrow" href="/rankings?modo=${encodeURIComponent(mode)}">Ranking completo ${esc(label)}</a></div>
@@ -167,7 +168,7 @@
       el.innerHTML = `
         <div class="card clan" id="destacados"><span class="eyebrow">Top de la temporada</span>
           ${t3.length ? `<div class="podium">${t3.map((p, i) => { const r = rankFor(p.points); return `<div class="pod pod-${i + 1}">
-            <span class="pod-n display">${i + 1}</span>${rankIcon(r.tier, "md")}
+            <span class="pod-n display">${i + 1}</span>${p.avatar ? avatar(p.name, false, p.avatar) : ""}${rankIcon(r.tier, "md")}
             <b>${esc(p.name)}</b><span class="mono" style="color:${A.tiers[r.tier].color};font-size:11px;letter-spacing:.1em;text-transform:uppercase">${esc(r.name)}</span>
             <span class="mute mono" style="font-size:12px">${nf(p.points)} pts · ${p.wr}% V</span></div>`; }).join("")}</div>
             <a class="link-arrow" href="/rankings" style="margin-top:22px">Ranking completo</a>`
@@ -185,7 +186,7 @@
       const render = (mode) => {
         const list = (A.leaderboard[mode] || []).slice().sort((a, b) => b.points - a.points);
         body.innerHTML = list.map((p, i) => `<tr><td class="pos">${String(i + 1).padStart(2, "0")}</td>
-          <td><div style="display:flex;align-items:center;gap:12px">${avatar(p.name)}<div><b>${esc(p.name)}</b><div class="mono mute" style="font-size:11px">${p.clan ? "[" + esc(p.clan) + "]" : ""} ${flag(p.country)}</div></div></div></td>
+          <td><div style="display:flex;align-items:center;gap:12px">${avatar(p.name, false, p.avatar)}<div><b>${esc(p.name)}</b><div class="mono mute" style="font-size:11px">${p.clan ? "[" + esc(p.clan) + "]" : ""} ${flag(p.country)}</div></div></div></td>
           <td class="hide-sm">${rankBadge(rankFor(p.points))}</td><td class="num">${nf(p.points)}</td><td class="num hide-sm">${nf(p.kd, 2)}</td><td class="num hide-sm">${p.wr}%</td><td class="num hide-sm">${nf(p.matches)}</td></tr>`).join("")
           || `<tr><td colspan="7" class="mute" style="padding:28px 16px">Aún no hay partidas registradas en este modo. El ranking se llena solo desde el server.</td></tr>`;
       };

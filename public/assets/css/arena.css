@@ -367,6 +367,16 @@ code{font-family:var(--mono);background:rgba(255,255,255,.06);padding:1px 6px;bo
 .adm-dc-l{display:flex;gap:18px;align-items:center;min-width:0;flex:1}
 .adm-dc-l img{flex:none}.adm-dc h3{font-size:24px}
 .adm-dc .alert{margin:8px 0 0}
+/* ---------- avatar de Discord ---------- */
+.ava.ava-img{position:relative;overflow:hidden;background:var(--bg3);border-radius:50%}
+.ava-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.ava-img b{font-family:var(--display);font-weight:400;color:var(--fg);font-size:14px}
+.ava-img.lg b{font-size:30px}
+.ava-img:not(.ava-err) b{visibility:hidden}
+.champ .ava-img.lg{box-shadow:0 0 0 3px var(--gold)}
+.pod .ava-img{width:52px;height:52px}
+[data-mode="cartoon"] .ava.ava-img{border-radius:50%;border:var(--o) solid var(--ink);box-shadow:3px 3px 0 var(--ink)}
+[data-mode="cartoon"] .champ .ava-img.lg{box-shadow:5px 5px 0 var(--gold)}
 /* ---------- vacío / podio ---------- */
 .lb .empty{grid-column:1/-1}
 .empty{padding:56px 30px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px}

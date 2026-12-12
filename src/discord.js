@@ -162,6 +162,10 @@ async function callback(request, env, url) {
       member,
       exp: Date.now() + DAYS30 * 1000
     };
+    if (env.DB) {
+      const { saveDiscordUser } = await import("./arena.js");
+      await saveDiscordUser(env, u.id, session.name, u.avatar ? session.avatar : "");
+    }
     const token = await sign(session, sessionKey(env));
     return redirect(safeNext(next), [clearState, cookie(SESSION, token, { maxAge: DAYS30, secure })]);
   } catch (e) {

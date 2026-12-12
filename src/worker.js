@@ -14,7 +14,7 @@ import { handleArena, liveFromDb } from "./arena.js";
 const ARENA = /^\/api\/(server\/|admin\/|orders|player\/|site\.json$|packs$)/;
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const p = url.pathname;
     try {
@@ -25,7 +25,7 @@ export default {
         return status(env);
       }
       if (ARENA.test(p)) {
-        const r = await handleArena(request, env, url);
+        const r = await handleArena(request, env, url, ctx);
         return r || json({ error: "not_found" }, 404);
       }
       if (p.startsWith("/auth/") || p === "/api/me" || p === "/api/discord" || p === "/api/auth-check") {

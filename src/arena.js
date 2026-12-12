@@ -112,17 +112,44 @@ async function serverOffline(env) {
 /* ============================================================
    PÚBLICO — /api/site.json (lo mezcla config.js)
    ============================================================ */
+const defaultAvatar = (id) => { let i = 0; try { i = Number((BigInt(id) >> 22n) % 6n); } catch {} return `https://cdn.discordapp.com/embed/avatars/${i}.png`; };
 const shapePlayer = (r) => ({
   name: r.name || "Jugador",
+  avatar: r.avatar || (r.discord ? defaultAvatar(r.discord) : null),
   points: r.points, kills: r.kills, deaths: r.deaths, matches: r.matches,
   kd: r.deaths ? Math.round((r.kills / r.deaths) * 100) / 100 : r.kills,
   wr: r.wins + r.losses ? Math.round((r.wins * 100) / (r.wins + r.losses)) : 0,
   clan: "", country: ""
 });
 
-async function site(env) {
+// Avatares de Discord: se piden con el bot y se guardan 24 h en discord_users
+const AVA_TTL = 24 * 60 * 60 * 1000;
+export async function saveDiscordUser(env, id, username, avatar) {
+  try {
+    await env.DB.prepare("INSERT INTO discord_users (id, username, avatar, updated) VALUES (?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET username = excluded.username, avatar = excluded.avatar, updated = excluded.updated")
+      .bind(id, str(username, 64), str(avatar, 200), now()).run();
+  } catch {}
+}
+async function refreshAvatars(env, ids) {
+  if (!env.DISCORD_BOT_TOKEN || !ids.length) return;
+  for (const id of ids.slice(0, 8)) {
+    try {
+      const r = await fetch(`https://discord.com/api/v10/users/${id}`, { headers: { authorization: `Bot ${env.DISCORD_BOT_TOKEN}` } });
+      if (r.status === 429) break;
+      if (!r.ok) { await saveDiscordUser(env, id, "", ""); continue; }
+      const u = await r.json();
+      const url = u.avatar ? `https://cdn.discordapp.com/avatars/${u.id}/${u.avatar}.${u.avatar.startsWith("a_") ? "gif" : "png"}?size=128` : "";
+      await saveDiscordUser(env, id, u.global_name || u.username, url);
+    } catch {}
+  }
+}
+
+const PLAYER_COLS = "p.name, p.discord, d.avatar, d.updated AS ava_upd";
+async function site(env, ctx) {
   const top = await env.DB.prepare(
-    "SELECT name, points, kills, deaths, wins, losses, matches FROM players WHERE matches > 0 ORDER BY points DESC, wins DESC LIMIT 50"
+    `SELECT ${PLAYER_COLS}, p.points, p.kills, p.deaths, p.wins, p.losses, p.matches
+     FROM players p LEFT JOIN discord_users d ON d.id = p.discord
+     WHERE p.matches > 0 ORDER BY p.points DESC, p.wins DESC LIMIT 50`
   ).all();
   const res = { packs: PACKS };
   const list = top.results || [];
@@ -130,15 +157,19 @@ async function site(env) {
     const leaderboard = { general: list.map(shapePlayer) };
     for (const m of MODES) {
       const r = await env.DB.prepare(
-        `SELECT name, json_extract(modes, '$.${m}.points') AS points, json_extract(modes, '$.${m}.kills') AS kills,
-                json_extract(modes, '$.${m}.deaths') AS deaths, json_extract(modes, '$.${m}.wins') AS wins,
-                json_extract(modes, '$.${m}.losses') AS losses, json_extract(modes, '$.${m}.matches') AS matches
-         FROM players WHERE json_extract(modes, '$.${m}.matches') > 0 ORDER BY points DESC LIMIT 50`
+        `SELECT ${PLAYER_COLS}, json_extract(p.modes, '$.${m}.points') AS points, json_extract(p.modes, '$.${m}.kills') AS kills,
+                json_extract(p.modes, '$.${m}.deaths') AS deaths, json_extract(p.modes, '$.${m}.wins') AS wins,
+                json_extract(p.modes, '$.${m}.losses') AS losses, json_extract(p.modes, '$.${m}.matches') AS matches
+         FROM players p LEFT JOIN discord_users d ON d.id = p.discord
+         WHERE json_extract(p.modes, '$.${m}.matches') > 0 ORDER BY points DESC LIMIT 50`
       ).all();
       leaderboard[m] = (r.results || []).map(shapePlayer);
     }
     res.leaderboard = leaderboard;
     res.demo = false;
+    // Avatares que faltan o tienen más de 24 h: se actualizan en segundo plano
+    const stale = [...new Set(list.filter((r) => r.discord && (!r.ava_upd || now() - r.ava_upd > AVA_TTL)).map((r) => r.discord))];
+    if (stale.length) { const job = refreshAvatars(env, stale); if (ctx?.waitUntil) ctx.waitUntil(job); else await job; }
   }
   const live = await env.DB.prepare("SELECT * FROM live WHERE id = 1").first();
   if (live && now() - live.updated < 3 * 60 * 1000) {
@@ -324,7 +355,7 @@ async function publishStore(env, origin) {
 /* ============================================================
    ROUTER
    ============================================================ */
-export async function handleArena(request, env, url) {
+export async function handleArena(request, env, url, ctx) {
   const p = url.pathname, method = request.method;
   if (!env.DB) return bad("sin_base_de_datos", 503);
 
@@ -350,7 +381,7 @@ export async function handleArena(request, env, url) {
   }
 
   // --- público
-  if (p === "/api/site.json" && method === "GET") return site(env);
+  if (p === "/api/site.json" && method === "GET") return site(env, ctx);
   if (p === "/api/packs" && method === "GET") return out({ packs: PACKS }, 200, "public, max-age=300");
 
   // --- con sesión
