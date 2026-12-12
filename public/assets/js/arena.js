@@ -29,16 +29,17 @@
       <img src="${img}" alt="" class="rk-b2"><img src="${img}" alt="" class="rk-b1"><img src="${img}" alt="" class="rk-f"><i class="rk-glare" style="${d}"></i></span></span>`;
   };
   // Sobre colgante (blíster) con la marca GHOST ARENA
-  const sobre = ({ title, unit = "", sub = "", tier = "gold", badge = "", name, price, action, i = 0 }) => {
+  const sobre = ({ title, unit = "", sub = "", tier = "gold", badge = "", name, price, action, i = 0, art = "", sideL = "", sideR = "" }) => {
     const img = `/assets/img/ranks/${tier}.webp`, col = (A.tiers[tier] || A.tiers.gold).color;
     return `<article class="hang" style="--c:${col};--d:${i}">
       <div class="sob" tabindex="0">
         <div class="sob-tab"><img src="${esc(A.logo)}" alt=""><b class="display">GHOST</b><span class="sob-hole"></span><small>ACCESO<br>EXCLUSIVO</small></div>
         <div class="sob-body">
           <span class="sob-wm display" aria-hidden="true">GHOST</span>
-          <span class="sob-side">GHOST ARENA · T01 · ${esc(String(name)).toUpperCase()}</span>
+          <span class="sob-side">${esc(sideR || `GHOST ARENA · T01 · ${String(name).toUpperCase()}`)}</span>
+          ${sideL ? `<span class="sob-side sob-side-l">${esc(sideL)}</span>` : ""}
           <div class="sob-art"><i class="sob-rays"></i>
-            <span class="rk tok" style="--s:96px;--c:${col};--img:url('${img}')" aria-hidden="true"><span class="rk-spin" style="animation-delay:-${i * 0.8}s"><img src="${img}" alt="" class="rk-b2"><img src="${img}" alt="" class="rk-b1"><img src="${img}" alt="" class="rk-f"><i class="rk-glare" style="animation-delay:-${i * 0.8}s"></i></span></span>
+            ${art || `<span class="rk tok" style="--s:96px;--c:${col};--img:url('${img}')" aria-hidden="true"><span class="rk-spin" style="animation-delay:-${i * 0.8}s"><img src="${img}" alt="" class="rk-b2"><img src="${img}" alt="" class="rk-b1"><img src="${img}" alt="" class="rk-f"><i class="rk-glare" style="animation-delay:-${i * 0.8}s"></i></span></span>`}
             ${badge ? `<span class="sob-badge display">${esc(badge)}</span>` : ""}
           </div>
           <div class="sob-title display">${esc(title)}${unit ? `<small>${esc(unit)}</small>` : ""}</div>
@@ -315,8 +316,12 @@
       const P = A.store.packs || [];
       const TIERS = ["silver", "platinum", "diamond", "gold"], RAR = ["Común", "Raro", "Épico", "Legendario"];
       el.innerHTML = `<div class="shelf" style="--n:${P.length}"><div class="shelf-bg" aria-hidden="true"><b>GHOST ARENA</b><i></i></div>${P.map((p, i) => sobre({
-        title: nf(p.tokens), unit: A.store.currency || "tokens", sub: RAR[Math.min(i, 3)], tier: TIERS[Math.min(i, 3)], badge: p.bonus || "",
+        title: "TOKENS", unit: "Moneda virtual", sub: `${nf(p.tokens)} · ${RAR[Math.min(i, 3)]}`, tier: TIERS[Math.min(i, 3)], badge: p.bonus || "",
         name: `${nf(p.tokens)} tokens`, price: p.price, i,
+        sideL: "Sube de rango · Desbloquea más", sideR: "Moneda oficial de la arena",
+        art: `<span class="coins"><img class="coins-stack" src="/assets/img/coins/stack-${Math.min(i, 3) + 1}.webp" alt="">
+          <span class="coin-fly" style="animation-delay:-${i * 0.7}s"><img src="/assets/img/coins/face-${TIERS[Math.min(i, 3)]}.webp" alt=""></span>
+          <i class="spark s1"></i><i class="spark s2"></i><i class="spark s3"></i></span>`,
         action: `<button class="btn ${p.best ? "btn-gold" : "btn-ghost"} btn-sm" data-buy="${esc(p.id)}">Comprar</button>`
       })).join("")}</div><div class="pack-msg" id="pack-msg" hidden></div>`;
       el.addEventListener("click", async (e) => {

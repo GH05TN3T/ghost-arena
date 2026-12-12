@@ -386,6 +386,19 @@ code{font-family:var(--mono);background:rgba(255,255,255,.06);padding:1px 6px;bo
 .rk-desc{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);line-height:1.4;max-width:90%}
 .rk-card b.display{font-size:22px}
 .rk[style*="legend.webp"] .rk-f{filter:drop-shadow(0 0 calc(var(--s) * .12) #e2b23c) drop-shadow(0 0 calc(var(--s) * .05) #fff)}
+/* ---------- arte de monedas en los sobres de tokens ---------- */
+.coins{position:relative;z-index:1;width:100%;height:100%;display:grid;place-items:end center}
+.coins-stack{width:126%;max-width:none;margin-bottom:-8%;filter:drop-shadow(0 10px 14px rgba(0,0,0,.7))}
+.coin-fly{position:absolute;left:50%;top:6%;width:34%;aspect-ratio:1;translate:-50% 0;perspective:400px;animation:coinBob 3.2s ease-in-out infinite}
+.coin-fly img{width:100%;height:100%;object-fit:contain;animation:coinFlip 2.6s linear infinite;filter:drop-shadow(0 6px 10px rgba(0,0,0,.6))}
+@keyframes coinFlip{to{transform:rotateY(360deg)}}
+@keyframes coinBob{50%{translate:-50% -10px}}
+.spark{position:absolute;width:10px;height:10px;background:var(--c);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:twinkle 2.4s ease-in-out infinite}
+.spark.s1{left:12%;top:20%}.spark.s2{right:14%;top:12%;animation-delay:-.8s;width:7px;height:7px}.spark.s3{right:10%;top:46%;animation-delay:-1.6s}
+@keyframes twinkle{0%,100%{opacity:.2;transform:scale(.6) rotate(0)}50%{opacity:1;transform:scale(1.2) rotate(45deg)}}
+.sob-side-l{right:auto;left:5px}
+.sob-title small{font-family:var(--mono);font-size:.26em!important;letter-spacing:.3em!important;-webkit-text-stroke:0!important;color:rgba(255,255,255,.85)!important;text-shadow:none!important;margin-top:6px!important;font-weight:600}
+@media (prefers-reduced-motion:reduce){.coin-fly img{animation:coinFlip 2.6s linear infinite!important}.coin-fly{animation:coinBob 3.2s ease-in-out infinite!important}.spark{animation:twinkle 2.4s ease-in-out infinite!important}}
 /* ---------- vacío / podio ---------- */
 .lb .empty{grid-column:1/-1}
 .empty{padding:56px 30px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px}
