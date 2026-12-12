@@ -33,21 +33,41 @@ export function avatarUrl(u) {
 }
 
 /* ---------- stats del servidor (por invitación) ---------- */
+// Info del server de Discord. Se guarda en D1 2 minutos y, si Discord limita (429), se usa la última buena.
+const shapeGuild = (g, members, online, env) => ({
+  id: g.id, name: g.name,
+  icon: g.icon ? `https://cdn.discordapp.com/icons/${g.id}/${g.icon}.png?size=128` : null,
+  members: members ?? null, online: online ?? null,
+  invite: env.DISCORD_INVITE ? `https://discord.gg/${env.DISCORD_INVITE}` : null
+});
 export async function guildInfo(env) {
-  if (!env.DISCORD_INVITE) return null;
-  const url = `${API}/invites/${encodeURIComponent(env.DISCORD_INVITE)}?with_counts=true`;
-  const r = await fetch(url, { headers: { "user-agent": "GhostArena (arena.ghostdev.store, 1.0)" }, cf: { cacheTtl: 120, cacheEverything: true } });
-  if (!r.ok) throw new Error("invite " + r.status);
-  const d = await r.json();
-  const g = d.guild || {};
-  return {
-    id: g.id,
-    name: g.name,
-    icon: g.icon ? `https://cdn.discordapp.com/icons/${g.id}/${g.icon}.png?size=128` : null,
-    members: d.approximate_member_count ?? null,
-    online: d.approximate_presence_count ?? null,
-    invite: `https://discord.gg/${env.DISCORD_INVITE}`
-  };
+  let cached = null;
+  try {
+    const row = env.DB && (await env.DB.prepare("SELECT value, updated FROM settings WHERE key = 'guild_info'").first());
+    if (row) { cached = JSON.parse(row.value); if (Date.now() - row.updated < 120000) return cached; }
+  } catch {}
+  let fresh = null;
+  try {
+    if (env.DISCORD_BOT_TOKEN && env.DISCORD_GUILD_ID) {
+      // Con el bot: límites propios, no compartidos con otras webs de Cloudflare
+      const r = await fetch(`${API}/guilds/${env.DISCORD_GUILD_ID}?with_counts=true`, { headers: { authorization: `Bot ${env.DISCORD_BOT_TOKEN}` } });
+      if (r.ok) { const g = await r.json(); fresh = shapeGuild(g, g.approximate_member_count, g.approximate_presence_count, env); }
+    }
+    if (!fresh && env.DISCORD_INVITE) {
+      const r = await fetch(`${API}/invites/${encodeURIComponent(env.DISCORD_INVITE)}?with_counts=true`, { headers: { "user-agent": "GhostArena (arena.ghostdev.store, 1.0)" } });
+      if (r.ok) { const d = await r.json(); fresh = shapeGuild(d.guild || {}, d.approximate_member_count, d.approximate_presence_count, env); }
+      else if (!cached) throw new Error("invite " + r.status);
+    }
+  } catch (e) { if (!cached) throw e; }
+  if (fresh?.id) {
+    try {
+      await env.DB?.prepare("INSERT INTO settings (key, value, updated) VALUES ('guild_info', ?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated = excluded.updated")
+        .bind(JSON.stringify(fresh), Date.now()).run();
+    } catch {}
+    return fresh;
+  }
+  if (!cached && env.DISCORD_GUILD_ID) return { id: env.DISCORD_GUILD_ID, name: "GHOST ARENA", icon: null, members: null, online: null, invite: env.DISCORD_INVITE ? `https://discord.gg/${env.DISCORD_INVITE}` : null };
+  return cached;
 }
 
 async function stats(env) {
@@ -155,7 +175,7 @@ const shapeMember = (m) => ({ nick: m.nick || null, joined: m.joined_at || null,
 export async function memberViaBot(env, userId) {
   if (!env.DISCORD_BOT_TOKEN) return null;
   try {
-    const g = await guildInfo(env);
+    const g = env.DISCORD_GUILD_ID ? { id: env.DISCORD_GUILD_ID } : await guildInfo(env);
     if (!g?.id) return null;
     const cache = typeof caches !== "undefined" ? caches.default : null;
     const key = new Request(`https://cache.ghost-arena/member/${g.id}/${userId}`);
