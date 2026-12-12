@@ -177,7 +177,7 @@
     },
 
     store(el) {
-      el.innerHTML = `<div class="shelf" style="--n:${A.store.products.length}">${A.store.products.map((p, i) => sobre({
+      el.innerHTML = `<div class="shelf" style="--n:${A.store.products.length}"><div class="shelf-bg" aria-hidden="true"><b>VIP · CLANES</b><i></i></div>${A.store.products.map((p, i) => sobre({
         title: p.short || p.name, sub: p.sub || "", tier: p.tier || "gold", badge: p.tag || "", name: p.name, price: p.price, i,
         action: `<a class="btn btn-ghost btn-sm" href="${esc(A.store.buyUrl || A.discord)}" target="_blank" rel="noopener" title="${esc(p.desc || "")}">Comprar</a>`
       })).join("")}</div>` + (A.store.botCommand ? `<p class="bot-note">En Discord usa <code>${esc(A.store.botCommand)}</code>${A.store.botChannel ? ` en <b>${esc(A.store.botChannel)}</b>` : ""}, paga y el staff lo activa en tu cuenta.</p>` : "");
@@ -314,7 +314,7 @@
     packs(el) {
       const P = A.store.packs || [];
       const TIERS = ["silver", "platinum", "diamond", "gold"], RAR = ["Común", "Raro", "Épico", "Legendario"];
-      el.innerHTML = `<div class="shelf" style="--n:${P.length}">${P.map((p, i) => sobre({
+      el.innerHTML = `<div class="shelf" style="--n:${P.length}"><div class="shelf-bg" aria-hidden="true"><b>GHOST ARENA</b><i></i></div>${P.map((p, i) => sobre({
         title: nf(p.tokens), unit: A.store.currency || "tokens", sub: RAR[Math.min(i, 3)], tier: TIERS[Math.min(i, 3)], badge: p.bonus || "",
         name: `${nf(p.tokens)} tokens`, price: p.price, i,
         action: `<button class="btn ${p.best ? "btn-gold" : "btn-ghost"} btn-sm" data-buy="${esc(p.id)}">Comprar</button>`
