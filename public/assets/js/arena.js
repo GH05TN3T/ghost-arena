@@ -429,6 +429,19 @@
     requestAnimationFrame(frame);
   }
 
+  /* ---------- logo grande: inclinación 3D con el ratón ---------- */
+  function heroLogo() {
+    const hero = $(".hero"), mark = hero && $(".hero-mark", hero);
+    if (!mark) return;
+    hero.addEventListener("pointermove", (e) => {
+      const r = hero.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+      mark.style.setProperty("--hy", (x * 28).toFixed(1) + "deg");
+      mark.style.setProperty("--hx", (y * -22).toFixed(1) + "deg");
+    });
+    hero.addEventListener("pointerleave", () => { mark.style.setProperty("--hx", "0deg"); mark.style.setProperty("--hy", "0deg"); });
+  }
+
   async function boot() {
     // Si apiBase está configurado, el server devuelve un JSON con las mismas
     // claves que config.js (leaderboard, live, events, community...) y se mezcla aquí.
@@ -448,6 +461,7 @@
     account();
     discordStats();
     tapes();
+    heroLogo();
     $$(".rv").forEach((x) => io.observe(x));
     status();
   }

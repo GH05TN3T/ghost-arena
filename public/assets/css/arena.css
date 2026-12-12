@@ -63,7 +63,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   radial-gradient(40% 40% at 20% 90%,rgba(255,255,255,.05),transparent 70%)}
 .hero-bg::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 4px);mask:linear-gradient(transparent,#000 30%,#000 70%,transparent)}
 .hero-grid{position:absolute;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:80px 80px;mask:radial-gradient(70% 60% at 70% 40%,#000,transparent);opacity:.55}
-.hero-mark{position:absolute;right:-8vw;top:50%;width:min(72vh,50vw);translate:0 -55%;opacity:.95;filter:drop-shadow(0 0 60px rgba(200,160,42,.25));animation:spin 90s linear infinite}
+.hero-mark{position:absolute;right:-8vw;top:50%;width:min(72vh,50vw);translate:0 -55%;opacity:.95;filter:drop-shadow(0 0 60px rgba(200,160,42,.25));
+  transform:perspective(1100px) rotateX(var(--hx,0deg)) rotateY(var(--hy,0deg));transition:transform .35s ease-out;will-change:transform,rotate,translate;
+  animation:spin 38s linear infinite,heroFloat 5.5s ease-in-out infinite}
+@keyframes heroFloat{0%,100%{translate:0 -55%;scale:1}50%{translate:0 calc(-55% - 24px);scale:1.045}}
 .hero-mark.sm{opacity:.08;filter:none;width:min(60vh,50vw)}
 @keyframes spin{to{rotate:360deg}}
 .hero .wrap{position:relative;z-index:2;padding:120px 0 64px}
@@ -441,7 +444,7 @@ code{font-family:var(--mono);background:rgba(255,255,255,.06);padding:1px 6px;bo
 [data-mode="cartoon"] .ftr h5{font-family:var(--display);color:var(--gold);font-size:15px;letter-spacing:.05em}
 
 /* hero */
-[data-mode="cartoon"] .hero-mark{filter:drop-shadow(8px 8px 0 var(--ink)) drop-shadow(0 0 50px rgba(200,160,42,.3));animation:spin 90s linear infinite,wobble 4s ease-in-out infinite}
+[data-mode="cartoon"] .hero-mark{filter:drop-shadow(8px 8px 0 var(--ink)) drop-shadow(0 0 50px rgba(200,160,42,.3))}
 @keyframes wobble{50%{scale:1.04}}
 [data-mode="cartoon"] .hero-meta strong{font-family:var(--display);font-size:38px;-webkit-text-stroke:2px var(--ink);paint-order:stroke fill;text-shadow:3px 3px 0 var(--gold)}
 [data-mode="cartoon"] .hero-meta div{font-family:var(--body);font-weight:600}
@@ -492,7 +495,7 @@ code{font-family:var(--mono);background:rgba(255,255,255,.06);padding:1px 6px;bo
 /* reveal */
 .rv{opacity:0;transform:translateY(24px);transition:opacity .8s,transform .8s cubic-bezier(.2,.8,.2,1)}
 .rv.in{opacity:1;transform:none}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}.marquee span::after{animation:spin3d 2.6s linear infinite!important}.rk-spin,.rk::after{animation:rkspin 4.2s cubic-bezier(.45,.05,.55,.95) infinite!important}.rk::after{animation-name:rkshadow!important}.rk-glare{animation:rkglare 4.2s ease-in-out infinite!important}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}.marquee span::after{animation:spin3d 2.6s linear infinite!important}.rk-spin,.rk::after{animation:rkspin 4.2s cubic-bezier(.45,.05,.55,.95) infinite!important}.rk::after{animation-name:rkshadow!important}.rk-glare{animation:rkglare 4.2s ease-in-out infinite!important}.hero-mark{animation:spin 38s linear infinite,heroFloat 5.5s ease-in-out infinite!important}}
 
 /* ---------- responsive ---------- */
 @media (max-width:1100px){
