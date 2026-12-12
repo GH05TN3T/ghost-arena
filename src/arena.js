@@ -326,7 +326,18 @@ export async function handleArena(request, env, url) {
 
   // --- server FiveM
   if (p.startsWith("/api/server/")) {
-    if (!isServer(request, env)) return bad("no_autorizado", 401);
+    if (!isServer(request, env)) {
+      // Registra el intento para poder diagnosticar (sin guardar la clave)
+      const got = request.headers.get("x-arena-key") || "";
+      try {
+        await env.DB.prepare("INSERT INTO settings (key, value, updated) VALUES ('last_server_401', ?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated = excluded.updated")
+          .bind(JSON.stringify({ path: p, key_enviada: got ? `${got.length} caracteres` : "ninguna", key_worker: env.ARENA_SERVER_KEY ? `${env.ARENA_SERVER_KEY.length} caracteres` : "falta", ip: request.headers.get("cf-connecting-ip") ? "sí" : "" }), now()).run();
+      } catch {}
+      return bad("no_autorizado", 401);
+    }
+    try {
+      await env.DB.prepare("INSERT INTO settings (key, value, updated) VALUES ('last_server_call', ?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated = excluded.updated").bind(p, now()).run();
+    } catch {}
     if (p === "/api/server/sync" && method === "POST") return serverSync(request, env);
     if (p === "/api/server/delivered" && method === "POST") return serverDelivered(request, env);
     if (p === "/api/server/deliveries" && method === "GET") return out({ ok: true, deliveries: await approvedOrders(env) });

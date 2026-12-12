@@ -40,7 +40,12 @@ export async function status(env) {
       return json({ ...out, error: "not_configured" });
     }
   } catch (e) {
-    return json({ ...out, error: "unreachable" });
+    const how = env.FIVEM_ENDPOINT ? (/^https?:\/\/\d+\.\d+\.\d+\.\d+/.test(env.FIVEM_ENDPOINT) ? "FIVEM_ENDPOINT con IP directa (Cloudflare no lo permite)" : "FIVEM_ENDPOINT") : "FIVEM_CFX_CODE";
+    try {
+      if (env.DB) await env.DB.prepare("INSERT INTO settings (key, value, updated) VALUES ('last_status_error', ?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated = excluded.updated")
+        .bind(JSON.stringify({ via: how, error: String(e?.message || e).slice(0, 200) }), Date.now()).run();
+    } catch {}
+    return json({ ...out, error: "unreachable", via: how });
   }
   if (env.ARENA_MATCHES_URL) {
     try { out.matches = Number((await get(env.ARENA_MATCHES_URL, 2500)).matches) || 0; } catch {}
