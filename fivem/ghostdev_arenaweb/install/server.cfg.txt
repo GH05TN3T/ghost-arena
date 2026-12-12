@@ -1,0 +1,7 @@
+# GHOST ARENA · web
+# La clave debe ser IGUAL al secreto ARENA_SERVER_KEY del Worker ghost-arena en Cloudflare.
+set arena_api_key "PEGA_AQUI_LA_CLAVE"
+
+ensure oxmysql
+ensure ghostdev_pvp
+ensure ghostdev_arenaweb

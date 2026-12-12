@@ -162,7 +162,11 @@ export async function handleDiscord(request, env, url) {
     SESSION_SECRET: Boolean(env.SESSION_SECRET),
     SESSION_SECRET_LARGO: (env.SESSION_SECRET || "").length >= 32,
     redirect_uri: redirectUri(env, url),
-    listo: Boolean(env.DISCORD_CLIENT_ID && env.DISCORD_CLIENT_SECRET && env.SESSION_SECRET)
+    listo: Boolean(env.DISCORD_CLIENT_ID && env.DISCORD_CLIENT_SECRET && env.SESSION_SECRET),
+    // Conexión con el server (ghostdev_arenaweb)
+    ARENA_SERVER_KEY: Boolean(env.ARENA_SERVER_KEY),
+    ADMIN_DISCORD_IDS: String(env.ADMIN_DISCORD_IDS || "").split(/[\s,]+/).filter(Boolean).length,
+    BASE_DE_DATOS: Boolean(env.DB)
   });
   return null;
 }

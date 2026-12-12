@@ -39,5 +39,8 @@ Local: `npm i` y `npm run dev`.
 - La sesión va en una cookie firmada (30 días). No hace falta base de datos.
 - Tienda: `store.buyUrl`, `store.botCommand` y `store.botChannel` en `config.js`.
 
+## Script del server
+El resource de FiveM está en `fivem/ghostdev_arenaweb` (ver su README).
+
 ## Conectar con ghostdev_pvp
 Pon `apiBase` en `config.js`. El sitio pide `${apiBase}/site.json` y mezcla lo que devuelva (mismas claves que config: `leaderboard`, `live`, `events`, `community`). Al tener API, el sello DEMO desaparece solo.
