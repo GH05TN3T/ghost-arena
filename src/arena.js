@@ -147,12 +147,17 @@ async function refreshAvatars(env, ids) {
 const PLAYER_COLS = "p.name, p.discord, d.avatar, d.updated AS ava_upd";
 async function site(env, ctx) {
   const top = await env.DB.prepare(
-    `SELECT ${PLAYER_COLS}, p.points, p.kills, p.deaths, p.wins, p.losses, p.matches
+    `SELECT ${PLAYER_COLS}, p.points, p.kills, p.deaths, p.wins, p.losses, p.matches, p.modes
      FROM players p LEFT JOIN discord_users d ON d.id = p.discord
-     WHERE p.matches > 0 ORDER BY p.points DESC, p.wins DESC LIMIT 50`
+     WHERE p.matches > 0 ORDER BY p.points DESC, p.wins DESC LIMIT 500`
   ).all();
   const res = { packs: PACKS };
-  const list = top.results || [];
+  // Puntos generales: los del server; si vienen en 0, el mejor MMR de sus modos
+  const list = (top.results || []).map((r) => {
+    let best = 0;
+    try { for (const m of Object.values(JSON.parse(r.modes || "{}"))) best = Math.max(best, Number(m.points) || 0); } catch {}
+    return { ...r, points: r.points > 0 ? r.points : best };
+  }).sort((a, b) => b.points - a.points || b.wins - a.wins || (b.kills / (b.deaths || 1)) - (a.kills / (a.deaths || 1))).slice(0, 50);
   if (list.length) {
     const leaderboard = { general: list.map(shapePlayer) };
     for (const m of MODES) {
