@@ -17,7 +17,7 @@ export default {
       if (request.method !== "GET") return json({ error: "method_not_allowed" }, 405);
       return status(env);
     }
-    if (p.startsWith("/auth/") || p === "/api/me" || p === "/api/discord") {
+    if (p.startsWith("/auth/") || p === "/api/me" || p === "/api/discord" || p === "/api/auth-check") {
       const r = await handleDiscord(request, env, url);
       if (r) return r;
       return json({ error: "not_found" }, 404);

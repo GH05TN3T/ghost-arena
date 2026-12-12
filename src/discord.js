@@ -149,5 +149,13 @@ export async function handleDiscord(request, env, url) {
   if (p === "/auth/logout") return logout(url);
   if (p === "/api/me") return me(request, env);
   if (p === "/api/discord") return stats(env);
+  if (p === "/api/auth-check") return json({
+    DISCORD_CLIENT_ID: Boolean(env.DISCORD_CLIENT_ID),
+    DISCORD_CLIENT_SECRET: Boolean(env.DISCORD_CLIENT_SECRET),
+    SESSION_SECRET: Boolean(env.SESSION_SECRET),
+    SESSION_SECRET_LARGO: (env.SESSION_SECRET || "").length >= 32,
+    redirect_uri: redirectUri(env, url),
+    listo: Boolean(env.DISCORD_CLIENT_ID && env.DISCORD_CLIENT_SECRET && env.SESSION_SECRET)
+  });
   return null;
 }
