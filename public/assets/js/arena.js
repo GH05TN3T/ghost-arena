@@ -14,7 +14,8 @@
       <img src="${img}" alt="" class="rk-b2"><img src="${img}" alt="" class="rk-b1"><img src="${img}" alt="" class="rk-f"><i class="rk-glare"></i></span></span>`;
   };
   const rankBadge = (r, size = "sm") => `<span class="rank rank-${size}" style="--c:${(A.tiers[r.tier] || {}).color}">${rankIcon(r.tier, size)}<span>${esc(r.name)}</span></span>`;
-  const demo = () => (A.demo ? `<span class="demo-tag">DEMO</span>` : "");
+  const empty = (title, text) => `<div class="card empty"><img src="${esc(A.logo)}" alt="" class="empty-logo"><h3 class="display">${title}</h3><p class="mute">${text}</p></div>`;
+  const top = (mode = "general") => (A.leaderboard[mode] || []).slice().sort((a, b) => b.points - a.points);
   if (A.logo) document.documentElement.style.setProperty("--logo", `url("${A.logo}")`);
   const api = async (path, opts = {}) => {
     const r = await fetch(path, { credentials: "same-origin", cache: "no-store", ...opts, headers: { "content-type": "application/json", ...(opts.headers || {}) } });
@@ -73,7 +74,7 @@
   if (ftr) {
     const cols = {
       Competir: [["Rankings", "/rankings"], ["Rangos", "/rankings#rangos"], ["Temporada", "/rankings#temporada"], ["Eventos", "/eventos"]],
-      Comunidad: [["Clanes", "/comunidad#clanes"], ["Novedades", "/comunidad#novedades"], ["Discord", A.discord]],
+      Comunidad: [["Destacados", "/comunidad#destacados"], ["Novedades", "/comunidad#novedades"], ["Discord", A.discord]],
       Servidor: [["Cómo jugar", "/como-jugar"], ["Reglas", "/reglas"], ["Estado", "/estado"], ["Tienda", "/tienda"]],
       GhostDev: [["ghostdev.store", "https://ghostdev.store"], ["Soporte", A.discord]]
     };
@@ -103,7 +104,7 @@
         const c = list[0];
         $(".lb", el).innerHTML = c ? `
           <div class="card champ">
-            <div><div class="mode">${esc(label)} · #1 de la temporada${demo()}</div>
+            <div><div class="mode">${esc(label)} · #1 de la temporada</div>
               <div class="who">${avatar(c.name, true)}<div><div class="name display">${esc(c.name)}</div><div class="clan">${c.clan ? "[" + esc(c.clan) + "] " : ""}${flag(c.country)}</div></div></div>
               ${rankBadge(rankFor(c.points), "lg")}</div>
             <div><div class="stats"><div><strong>${nf(c.points)}</strong>Puntos</div><div><strong>${nf(c.kd, 2)}</strong>K/D</div><div><strong>${c.wr}%</strong>Victorias</div><div><strong>${nf(c.matches)}</strong>Partidas</div></div>
@@ -114,7 +115,7 @@
               <span class="n">${esc(p.name)}${p.clan ? `<small>[${esc(p.clan)}]</small>` : ""}</span>
               <span class="flag">${flag(p.country)}</span>${rankIcon(rankFor(p.points).tier)}<span class="mmr">${nf(p.points)}</span></div>`).join("")}
             <div style="padding:16px 14px 10px"><a class="link-arrow" href="/rankings?modo=${encodeURIComponent(mode)}">Ranking completo ${esc(label)}</a></div>
-          </div>` : `<div class="card" style="padding:40px">Sin datos aún.</div>`;
+          </div>` : empty("Nadie ha jugado aún", `Cuando se jueguen partidas de ${esc(label)} en el server, el top aparece aquí solo.`);
       };
       $(".tabs", el).innerHTML = A.modes.map((m, i) => `<button class="tab" role="tab" aria-selected="${i === 0}" data-mode="${m.id}">${esc(m.label)}</button>`).join("");
       $(".tabs", el).addEventListener("click", (e) => {
@@ -125,7 +126,7 @@
       $(".live", el).innerHTML = `
         <div class="card"><span class="k">Jugando ahora</span><span class="v" data-live="matches">${A.live.matches}</span></div>
         <div class="card"><span class="k">Jugadores online</span><span class="v" data-live="players">—</span></div>
-        <div class="card"><span class="k">Clan de la semana</span><span class="v gold">${esc(A.live.clanOfWeek)}</span></div>`;
+        <div class="card"><span class="k">#1 de la temporada</span><span class="v gold" style="font-size:24px;text-align:right">${esc(top()[0]?.name || "—")}</span></div>`;
     },
 
     events(el) {
@@ -152,12 +153,15 @@
     },
 
     community(el) {
-      const c = A.community.clan;
+      const t3 = top().slice(0, 3);
       el.innerHTML = `
-        <div class="card clan" id="clanes"><span class="eyebrow">Clan de la semana${A.community.demo !== false ? '<span class="demo-tag">DEMO</span>' : ""}</span>
-          <div style="display:flex;align-items:flex-end;flex-wrap:wrap;gap:6px 18px;margin:18px 0 8px"><span class="tagbig">${esc(c.tag)}</span><span class="display" style="font-size:28px">${esc(c.name)}</span></div>
-          <div class="stats" style="grid-template-columns:repeat(3,1fr)"><div><strong>${nf(c.rp)}</strong>Clan RP</div><div><strong>${c.wr}%</strong>Victorias</div><div><strong>${esc(c.members)}</strong>Miembros</div></div>
-          <div class="members">${c.featured.map((m) => `<div class="card">${avatar(m.name)}<b>${esc(m.name)}</b>${rankBadge(rankFor(m.points))}</div>`).join("")}</div>
+        <div class="card clan" id="destacados"><span class="eyebrow">Top de la temporada</span>
+          ${t3.length ? `<div class="podium">${t3.map((p, i) => { const r = rankFor(p.points); return `<div class="pod pod-${i + 1}">
+            <span class="pod-n display">${i + 1}</span>${rankIcon(r.tier, "md")}
+            <b>${esc(p.name)}</b><span class="mono" style="color:${A.tiers[r.tier].color};font-size:11px;letter-spacing:.1em;text-transform:uppercase">${esc(r.name)}</span>
+            <span class="mute mono" style="font-size:12px">${nf(p.points)} pts · ${p.wr}% V</span></div>`; }).join("")}</div>
+            <a class="link-arrow" href="/rankings" style="margin-top:22px">Ranking completo</a>`
+          : `<p class="mute" style="margin-top:18px">Todavía no hay partidas registradas. Los mejores jugadores del server aparecen aquí en cuanto empiecen a jugar.</p>`}
         </div>
         <div class="card news" id="novedades">${A.community.news.map((n) => `
           <a href="/comunidad#v${esc(n.v)}"><div class="meta"><b>v${esc(n.v)}</b><span>${new Date(n.date + "T12:00").toLocaleDateString("es-DO", { day: "2-digit", month: "2-digit", year: "numeric" })}</span></div>
@@ -173,7 +177,7 @@
         body.innerHTML = list.map((p, i) => `<tr><td class="pos">${String(i + 1).padStart(2, "0")}</td>
           <td><div style="display:flex;align-items:center;gap:12px">${avatar(p.name)}<div><b>${esc(p.name)}</b><div class="mono mute" style="font-size:11px">${p.clan ? "[" + esc(p.clan) + "]" : ""} ${flag(p.country)}</div></div></div></td>
           <td class="hide-sm">${rankBadge(rankFor(p.points))}</td><td class="num">${nf(p.points)}</td><td class="num hide-sm">${nf(p.kd, 2)}</td><td class="num hide-sm">${p.wr}%</td><td class="num hide-sm">${nf(p.matches)}</td></tr>`).join("")
-          || `<tr><td colspan="7" class="mute">Sin datos aún.</td></tr>`;
+          || `<tr><td colspan="7" class="mute" style="padding:28px 16px">Aún no hay partidas registradas en este modo. El ranking se llena solo desde el server.</td></tr>`;
       };
       tabs.addEventListener("click", (e) => { const t = e.target.closest(".tab"); if (!t) return; $$(".tab", el).forEach((x) => x.setAttribute("aria-selected", x === t)); render(t.dataset.mode); history.replaceState(null, "", "?modo=" + t.dataset.mode); });
       render(start);
@@ -423,7 +427,7 @@
         const r = await fetch(A.apiBase.replace(/\/$/, "") + "/site.json", { cache: "no-store" });
         if (r.ok) {
           const d = await r.json();
-          if (d.leaderboard) { A.leaderboard = d.leaderboard; A.demo = false; }
+          if (d.leaderboard) A.leaderboard = d.leaderboard;
           if (d.live) A.live = { ...A.live, ...d.live, matches: d.live.inMatch ?? A.live.matches };
           if (d.packs?.length) A.store.packs = d.packs;
         }

@@ -2,7 +2,7 @@
    GHOST ARENA — configuración del sitio
    Edita este archivo para cambiar textos, links y datos.
    Cuando el backend del server (ghostdev_pvp) exponga la API,
-   pon apiBase y los rankings/eventos se cargan solos.
+   los rankings y jugadores vienen del server por /api.
    ============================================================ */
 window.ARENA = {
   brand: "GHOST ARENA",
@@ -31,8 +31,6 @@ window.ARENA = {
   timezone: "America/Santo_Domingo",
   timezoneLabel: "Hora RD (GMT-4)",
 
-  // Si es true, se muestra el sello DEMO sobre rankings y comunidad
-  demo: true,
 
   // Base de la API del server. Vacío = usa los datos de este archivo.
   // Ej: "https://api.ghostdev.store/arena"
@@ -69,45 +67,10 @@ window.ARENA = {
     { name: "Diamante", tier: "diamond", min: 1750 }, { name: "Élite", tier: "elite", min: 2100 }
   ],
 
-  // ---- DATOS DE EJEMPLO (se reemplazan con apiBase) ----
-  leaderboard: {
-    "general": [
-      { name: "Phantom", clan: "GHST", country: "do", points: 2140, kd: 1.41, wr: 71, matches: 388 },
-      { name: "N0ctis", clan: "VOID", country: "mx", points: 2068, kd: 1.33, wr: 66, matches: 412 },
-      { name: "Kaizer", clan: "GHST", country: "co", points: 2001, kd: 1.29, wr: 63, matches: 297 },
-      { name: "Lúgubre", clan: "CRPT", country: "ar", points: 1971, kd: 1.22, wr: 61, matches: 350 },
-      { name: "Sombra", clan: "VOID", country: "do", points: 1925, kd: 1.19, wr: 60, matches: 281 },
-      { name: "Ecto", clan: "", country: "pr", points: 1872, kd: 1.15, wr: 58, matches: 233 },
-      { name: "Wraith", clan: "CRPT", country: "ve", points: 1832, kd: 1.12, wr: 57, matches: 319 },
-      { name: "Banshee", clan: "HNT", country: "cl", points: 1788, kd: 1.08, wr: 55, matches: 204 }
-    ],
-    "hopouts": [
-      { name: "Phantom", clan: "GHST", country: "do", points: 2060, kd: 1.41, wr: 71, matches: 388 },
-      { name: "N0ctis", clan: "VOID", country: "mx", points: 2068, kd: 1.33, wr: 66, matches: 412 },
-      { name: "Kaizer", clan: "GHST", country: "co", points: 2001, kd: 1.29, wr: 63, matches: 297 },
-      { name: "Lúgubre", clan: "CRPT", country: "ar", points: 1971, kd: 1.22, wr: 61, matches: 350 },
-      { name: "Sombra", clan: "VOID", country: "do", points: 1925, kd: 1.19, wr: 60, matches: 281 },
-      { name: "Ecto", clan: "", country: "pr", points: 1872, kd: 1.15, wr: 58, matches: 233 },
-      { name: "Wraith", clan: "CRPT", country: "ve", points: 1832, kd: 1.12, wr: 57, matches: 319 },
-      { name: "Banshee", clan: "HNT", country: "cl", points: 1788, kd: 1.08, wr: 55, matches: 204 }
-    ],
-    "crossfire": [
-      { name: "Kaizer & Ecto", clan: "GHST", country: "co", points: 2025, kd: 1.31, wr: 64, matches: 150 },
-      { name: "N0ctis & Sombra", clan: "VOID", country: "mx", points: 1985, kd: 1.27, wr: 62, matches: 171 },
-      { name: "Wraith & Lúgubre", clan: "CRPT", country: "ar", points: 1889, kd: 1.18, wr: 59, matches: 133 }
-    ],
-    "duel": [
-      { name: "Phantom", clan: "GHST", country: "do", points: 2200, kd: 1.62, wr: 74, matches: 520 },
-      { name: "Banshee", clan: "HNT", country: "cl", points: 2002, kd: 1.38, wr: 65, matches: 402 },
-      { name: "Wraith", clan: "CRPT", country: "ve", points: 1944, kd: 1.24, wr: 61, matches: 366 }
-    ],
-    "facecheck": [
-      { name: "Sombra", clan: "VOID", country: "do", points: 1988, kd: 1.21, wr: 60, matches: 140 },
-      { name: "Ecto", clan: "", country: "pr", points: 1880, kd: 1.12, wr: 57, matches: 98 }
-    ],
-  },
+  // Ranking: lo manda el server (ghostdev_arenaweb) a /api/site.json. Aquí vacío a propósito.
+  leaderboard: {},
 
-  live: { matches: 0, players: 0, clanOfWeek: "GHST" },
+  live: { matches: 0, players: 0 },
 
   events: {
     featured: {
@@ -155,11 +118,8 @@ window.ARENA = {
   },
 
   community: {
-    demo: true, // clan de la semana de ejemplo
-    clan: { tag: "GHST", name: "Ghost Squad", rp: 1688, wr: 68, members: "12/15",
-      featured: [ { name: "Phantom", points: 2140 }, { name: "Kaizer", points: 1790 }, { name: "Ecto", points: 1400 } ] },
     news: [
-      { v: "1.0.0", date: "2026-12-11", title: "Abre GHOST ARENA", body: "Lobby nuevo, rangos con MMR, Hopouts 5v5, Dúo, Duelo y Rey de la Colina. Primera temporada en marcha." },
+      { v: "1.0.0", date: "2026-12-11", title: "Abre GHOST ARENA", body: "Lobby nuevo, rangos por puntos, Hopouts 5v5, Duelo 1v1, Crossfire y Facecheck. Primera temporada en marcha." },
       { v: "0.9.0", date: "2026-12-01", title: "Beta cerrada", body: "Pruebas del HUD de partida, matchmaking y anti-cheat con la comunidad." }
     ]
   },

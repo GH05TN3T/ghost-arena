@@ -358,6 +358,19 @@ code{font-family:var(--mono);background:rgba(255,255,255,.06);padding:1px 6px;bo
 @media (max-width:1100px){.packs{grid-template-columns:repeat(2,minmax(0,1fr))}.prof-modes{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:560px){.prof-stats .stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}.adm-act{flex-direction:column}}
 
+
+/* ---------- vacío / podio ---------- */
+.lb .empty{grid-column:1/-1}
+.empty{padding:56px 30px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px}
+.empty-logo{width:64px;height:64px;object-fit:contain;opacity:.5;animation:spin3d 6s linear infinite;margin-bottom:8px}
+.empty h3{font-size:28px}.empty p{max-width:460px}
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:22px;align-items:end}
+.pod{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:18px 10px;background:var(--bg3);border:1px solid var(--line);position:relative}
+.pod-1{order:2;padding-top:30px;border-color:var(--gold-d);background:linear-gradient(180deg,rgba(200,160,42,.12),transparent),var(--bg3)}
+.pod-2{order:1}.pod-3{order:3}
+.pod-n{position:absolute;top:8px;left:12px;font-size:22px;color:var(--dim)}.pod-1 .pod-n{color:var(--gold)}
+.pod b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
 /* reveal */
 .rv{opacity:0;transform:translateY(24px);transition:opacity .8s,transform .8s cubic-bezier(.2,.8,.2,1)}
 .rv.in{opacity:1;transform:none}
