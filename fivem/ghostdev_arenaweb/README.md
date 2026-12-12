@@ -50,6 +50,7 @@ El jugador necesita tener **Discord abierto** al entrar a FiveM para que el serv
 |---|---|
 | `arenaweb test` | Comprueba la conexión y la clave |
 | `arenaweb sync` | Manda el ranking ya |
+| `arenaweb ranking` | Muestra cuántos jugadores/partidas ve en ghostdev_pvp |
 | `arenaweb entregas` | Revisa pedidos aprobados ya |
 
 ## Tablas que crea

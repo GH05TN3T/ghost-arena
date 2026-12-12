@@ -230,6 +230,27 @@ local function pollDeliveries()
 end
 
 -- ============================================================
+--  DIAGNÓSTICO DEL RANKING
+-- ============================================================
+local function rankingDiag()
+    local d = {}
+    local ok, err = pcall(function()
+        d.tabla = MySQL.scalar.await("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'ghostdev_pvp_players'") or 0
+        if d.tabla > 0 then
+            d.jugadores = MySQL.scalar.await('SELECT COUNT(*) FROM ghostdev_pvp_players') or 0
+            d.con_partidas = MySQL.scalar.await('SELECT COUNT(*) FROM ghostdev_pvp_players WHERE matches > 0') or 0
+            d.con_puntos = MySQL.scalar.await('SELECT COUNT(*) FROM ghostdev_pvp_players WHERE points > 0') or 0
+        end
+        d.historial = MySQL.scalar.await("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'ghostdev_pvp_history'") or 0
+        if d.historial > 0 then d.partidas = MySQL.scalar.await('SELECT COUNT(*) FROM ghostdev_pvp_history') or 0 end
+        d.links = MySQL.scalar.await('SELECT COUNT(*) FROM ghostdev_arenaweb_links') or 0
+        d.pvp = GetResourceState('ghostdev_pvp')
+    end)
+    if not ok then d.error = tostring(err) end
+    return d
+end
+
+-- ============================================================
 --  SYNC
 -- ============================================================
 local function sync()
@@ -238,10 +259,13 @@ local function sync()
     CreateThread(function()
     local online = onlinePlayers()
     local ok, players = pcall(buildPlayers, online)
+    local diag = rankingDiag()
     if not ok then
         warn('no se pudo leer ghostdev_pvp: ' .. tostring(players))
+        diag.build_error = tostring(players)
         players = {}
     end
+    diag.enviados = #players
     local payload = {
         live = {
             players = #online,
@@ -250,6 +274,7 @@ local function sync()
             hostname = GetConvar('sv_projectName', GetConvar('sv_hostname', 'GHOST ARENA')),
         },
         players = players,
+        diag = diag,
     }
     request('POST', '/api/server/sync', payload, function(success, data)
         syncing = false
@@ -302,6 +327,13 @@ RegisterCommand('arenaweb', function(src, args)
     if sub == 'sync' then
         print('^3[ghostdev_arenaweb]^7 sincronizando…')
         sync()
+    elseif sub == 'ranking' then
+        CreateThread(function()
+            local d = rankingDiag()
+            print('^3[ghostdev_arenaweb]^7 ranking:', json.encode(d))
+            if (d.tabla or 0) == 0 then print('^1  No existe la tabla ghostdev_pvp_players en esta base de datos.^7')
+            elseif (d.con_partidas or 0) == 0 then print('^3  La tabla existe pero nadie ha terminado una partida (matches = 0). El ranking solo muestra jugadores con partidas.^7') end
+        end)
     elseif sub == 'entregas' then
         pollDeliveries()
     elseif sub == 'test' then
@@ -309,6 +341,6 @@ RegisterCommand('arenaweb', function(src, args)
             print(ok and '^2[ghostdev_arenaweb]^7 conexión OK con ' .. API or ('^1[ghostdev_arenaweb]^7 fallo HTTP ' .. tostring(status)))
         end)
     else
-        print('uso: arenaweb sync | entregas | test')
+        print('uso: arenaweb sync | ranking | entregas | test')
     end
 end, true)

@@ -5,7 +5,7 @@ lua54 'yes'
 name 'ghostdev_arenaweb'
 author 'GhostDev'
 description 'GHOST ARENA ↔ arena.ghostdev.store: ranking, jugadores en vivo y entrega de tokens comprados en la web'
-version '1.0.0'
+version '1.0.1'
 
 server_scripts {
     '@oxmysql/lib/MySQL.lua',

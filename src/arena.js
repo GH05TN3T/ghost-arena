@@ -84,6 +84,10 @@ async function serverSync(request, env) {
     ).bind(id, discordId(p.discord), str(p.name, 64), int(p.points), int(p.xp), int(p.kills), int(p.deaths), int(p.wins),
       int(p.losses), int(p.matches), int(p.best_streak), JSON.stringify(modes), t));
   }
+  if (d.diag && typeof d.diag === "object") {
+    stmts.push(env.DB.prepare("INSERT INTO settings (key, value, updated) VALUES ('server_diag', ?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated = excluded.updated")
+      .bind(JSON.stringify(d.diag).slice(0, 2000), t));
+  }
   for (let i = 0; i < stmts.length; i += 90) await env.DB.batch(stmts.slice(i, i + 90));
   return out({ ok: true, saved: players.length, deliveries: await approvedOrders(env) });
 }
