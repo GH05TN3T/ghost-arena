@@ -2,7 +2,7 @@
 // Variables:
 //   DISCORD_CLIENT_ID      (var)     ID de la app de Discord
 //   DISCORD_CLIENT_SECRET  (secret)  Client Secret de la app  →  wrangler secret put DISCORD_CLIENT_SECRET
-//   SESSION_SECRET         (secret)  texto largo al azar para firmar la cookie
+//   SESSION_SECRET         (secret, opcional) firma la cookie; si falta se deriva de DISCORD_CLIENT_SECRET
 //   DISCORD_INVITE         (var)     código de invitación, ej. "Z2peH6mtKV"
 //   DISCORD_REDIRECT_URI   (opcional) por defecto https://<dominio>/auth/discord/callback
 import { json } from "./status.js";
@@ -12,6 +12,9 @@ const API = "https://discord.com/api/v10";
 const SESSION = "ga_session";
 const STATE = "ga_oauth";
 const DAYS30 = 60 * 60 * 24 * 30;
+// Clave para firmar la sesión: SESSION_SECRET o, si no está, una derivada del Client Secret
+export const sessionKey = (env) =>
+  env.SESSION_SECRET || (env.DISCORD_CLIENT_SECRET ? `ghost-arena-session:${env.DISCORD_CLIENT_SECRET}` : "");
 
 const redirect = (to, headers = []) => {
   const h = new Headers({ location: to, "cache-control": "no-store" });
@@ -59,7 +62,7 @@ async function stats(env) {
 
 /* ---------- login ---------- */
 function login(request, env, url) {
-  if (!env.DISCORD_CLIENT_ID || !env.DISCORD_CLIENT_SECRET || !env.SESSION_SECRET) return redirect("/perfil?error=no_configurado");
+  if (!env.DISCORD_CLIENT_ID || !env.DISCORD_CLIENT_SECRET || !sessionKey(env)) return redirect("/perfil?error=no_configurado");
   const state = randomId();
   const next = safeNext(url.searchParams.get("next"));
   const auth = new URL("https://discord.com/oauth2/authorize");
@@ -121,7 +124,7 @@ async function callback(request, env, url) {
       member,
       exp: Date.now() + DAYS30 * 1000
     };
-    const token = await sign(session, env.SESSION_SECRET);
+    const token = await sign(session, sessionKey(env));
     return redirect(safeNext(next), [clearState, cookie(SESSION, token, { maxAge: DAYS30, secure })]);
   } catch {
     return redirect("/perfil?error=discord", [clearState]);
@@ -129,14 +132,14 @@ async function callback(request, env, url) {
 }
 
 export async function currentUser(request, env) {
-  const s = await verify(getCookie(request, SESSION), env.SESSION_SECRET);
+  const s = await verify(getCookie(request, SESSION), sessionKey(env));
   if (!s) return null;
   const { exp, ...user } = s;
   return user;
 }
 
 async function me(request, env) {
-  const s = await verify(getCookie(request, SESSION), env.SESSION_SECRET);
+  const s = await verify(getCookie(request, SESSION), sessionKey(env));
   const h = { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" };
   if (!s) return new Response(JSON.stringify({ user: null }), { status: 401, headers: h });
   const { exp, ...user } = s;
@@ -159,10 +162,9 @@ export async function handleDiscord(request, env, url) {
   if (p === "/api/auth-check") return json({
     DISCORD_CLIENT_ID: Boolean(env.DISCORD_CLIENT_ID),
     DISCORD_CLIENT_SECRET: Boolean(env.DISCORD_CLIENT_SECRET),
-    SESSION_SECRET: Boolean(env.SESSION_SECRET),
-    SESSION_SECRET_LARGO: (env.SESSION_SECRET || "").length >= 32,
+    SESSION: env.SESSION_SECRET ? "SESSION_SECRET" : env.DISCORD_CLIENT_SECRET ? "derivada del Client Secret" : false,
     redirect_uri: redirectUri(env, url),
-    listo: Boolean(env.DISCORD_CLIENT_ID && env.DISCORD_CLIENT_SECRET && env.SESSION_SECRET),
+    listo: Boolean(env.DISCORD_CLIENT_ID && env.DISCORD_CLIENT_SECRET && sessionKey(env)),
     // Conexión con el server (ghostdev_arenaweb)
     ARENA_SERVER_KEY: Boolean(env.ARENA_SERVER_KEY),
     ADMIN_DISCORD_IDS: String(env.ADMIN_DISCORD_IDS || "").split(/[\s,]+/).filter(Boolean).length,
