@@ -110,11 +110,11 @@ window.ARENA = {
     ],
     // Cómo se paga (se muestra al crear el pedido)
     payHow: "Abre un ticket en Discord con tu número de pedido y paga como siempre. Cuando el staff lo apruebe, los tokens te llegan solos al entrar al server.",
+    // Sobres de VIP/clanes (se compran con el bot de Discord). tier = color del sobre
     products: [
-      { id: "coins", name: "Coins", price: "desde 5 USD", desc: "La moneda de la arena. Todo lo demás se paga con esto.", tag: "Base" },
-      { id: "vip", name: "VIP", price: "15 USD / mes", desc: "Cola prioritaria, tag dorado y skins de arma VIP.", tag: "Popular" },
-      { id: "vip-plus", name: "Espectro VIP", price: "40 USD / mes", desc: "Todo VIP + ropa exclusiva, banner animado y x1.25 coins por partida.", tag: "Top" },
-      { id: "clan", name: "Clan VIP", price: "30 USD / mes", desc: "Tag de clan con color, banner del clan y lobby privado para scrims.", tag: "Clanes" }
+      { id: "vip", name: "VIP", sub: "Acceso exclusivo", price: "15 USD / mes", desc: "Cola prioritaria, tag dorado y skins de arma VIP.", tier: "gold" },
+      { id: "vip-plus", name: "Espectro VIP", short: "ESPECTRO", sub: "VIP+", price: "40 USD / mes", desc: "Todo VIP + ropa exclusiva, banner animado y x1.25 coins por partida.", tier: "diamond", tag: "Top" },
+      { id: "clan", name: "Clan VIP", short: "CLANES", sub: "Acceso exclusivo", price: "30 USD / mes", desc: "Tag de clan con color, banner del clan y lobby privado para scrims.", tier: "platinum" }
     ]
   },
 

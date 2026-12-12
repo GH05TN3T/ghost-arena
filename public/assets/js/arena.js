@@ -28,6 +28,28 @@
     return `<span class="rk tok" style="--s:${size}px;--c:#c8a02a;--img:url('${img}')" aria-hidden="true"><span class="rk-spin" style="${d}">
       <img src="${img}" alt="" class="rk-b2"><img src="${img}" alt="" class="rk-b1"><img src="${img}" alt="" class="rk-f"><i class="rk-glare" style="${d}"></i></span></span>`;
   };
+  // Sobre colgante (blíster) con la marca GHOST ARENA
+  const sobre = ({ title, unit = "", sub = "", tier = "gold", badge = "", name, price, action, i = 0 }) => {
+    const img = `/assets/img/ranks/${tier}.webp`, col = (A.tiers[tier] || A.tiers.gold).color;
+    return `<article class="hang" style="--c:${col};--d:${i}">
+      <div class="sob" tabindex="0">
+        <div class="sob-tab"><img src="${esc(A.logo)}" alt=""><b class="display">GHOST</b><span class="sob-hole"></span><small>ACCESO<br>EXCLUSIVO</small></div>
+        <div class="sob-body">
+          <span class="sob-wm display" aria-hidden="true">GHOST</span>
+          <span class="sob-side">GHOST ARENA · T01 · ${esc(String(name)).toUpperCase()}</span>
+          <div class="sob-art"><i class="sob-rays"></i>
+            <span class="rk tok" style="--s:96px;--c:${col};--img:url('${img}')" aria-hidden="true"><span class="rk-spin" style="animation-delay:-${i * 0.8}s"><img src="${img}" alt="" class="rk-b2"><img src="${img}" alt="" class="rk-b1"><img src="${img}" alt="" class="rk-f"><i class="rk-glare" style="animation-delay:-${i * 0.8}s"></i></span></span>
+            ${badge ? `<span class="sob-badge display">${esc(badge)}</span>` : ""}
+          </div>
+          <div class="sob-title display">${esc(title)}${unit ? `<small>${esc(unit)}</small>` : ""}</div>
+          <div class="sob-sub">${esc(sub)}</div>
+          <div class="sob-foot"><span>GHOSTDEV</span><span>ARENA.GHOSTDEV.STORE</span><span>T01</span></div>
+          <i class="sob-sheen"></i>
+        </div>
+      </div>
+      <div class="sob-info"><b class="display">${esc(name)}</b><span class="mono">${esc(price)}</span>${action}</div>
+    </article>`;
+  };
   const ago = (t) => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? "ahora" : m < 60 ? `hace ${m} min` : m < 1440 ? `hace ${Math.round(m / 60)} h` : new Date(t).toLocaleDateString("es-DO"); };
   const STATUS = { pending: ["Pendiente", "st-wait"], approved: ["Aprobado · por entregar", "st-ok"], delivered: ["Entregado", "st-done"], rejected: ["Rechazado", "st-bad"], failed: ["Falló la entrega", "st-bad"], cancelled: ["Cancelado", "st-off"] };
   const statusTag = (st) => `<span class="st ${(STATUS[st] || [])[1] || ""}">${esc((STATUS[st] || [st])[0])}</span>`;
@@ -155,12 +177,10 @@
     },
 
     store(el) {
-      el.innerHTML = A.store.products.map((p) => `
-        <article class="card prod"><span class="tag">${esc(p.tag)}</span>
-          <div class="env"><img src="${esc(A.logo)}" data-logo alt=""></div>
-          <h3>${esc(p.name)}</h3><div class="price">${esc(p.price)}</div><p>${esc(p.desc)}</p>
-          <a class="btn btn-ghost btn-sm" href="${esc(A.store.buyUrl || A.discord)}" target="_blank" rel="noopener">Comprar con el bot</a>
-        </article>`).join("") + (A.store.botCommand ? `<p class="bot-note">En Discord usa <code>${esc(A.store.botCommand)}</code>${A.store.botChannel ? ` en <b>${esc(A.store.botChannel)}</b>` : ""}, paga y el staff aprueba. Las coins llegan a tu cuenta vinculada con Discord.</p>` : "");
+      el.innerHTML = `<div class="shelf" style="--n:${A.store.products.length}">${A.store.products.map((p, i) => sobre({
+        title: p.short || p.name, sub: p.sub || "", tier: p.tier || "gold", badge: p.tag || "", name: p.name, price: p.price, i,
+        action: `<a class="btn btn-ghost btn-sm" href="${esc(A.store.buyUrl || A.discord)}" target="_blank" rel="noopener" title="${esc(p.desc || "")}">Comprar</a>`
+      })).join("")}</div>` + (A.store.botCommand ? `<p class="bot-note">En Discord usa <code>${esc(A.store.botCommand)}</code>${A.store.botChannel ? ` en <b>${esc(A.store.botChannel)}</b>` : ""}, paga y el staff lo activa en tu cuenta.</p>` : "");
     },
 
     community(el) {
@@ -291,46 +311,12 @@
 
     packs(el) {
       const P = A.store.packs || [];
-      // Cartas coleccionables: rareza por posición del paquete
-      const RAR = [
-        { id: "comun", label: "Común", tier: "silver", stars: 1, text: "Lo justo para estrenarte en la arena." },
-        { id: "raro", label: "Raro", tier: "platinum", stars: 2, text: "Para los que ya le cogieron el gusto a la arena." },
-        { id: "epico", label: "Épico", tier: "diamond", stars: 3, text: "Sube de nivel: más tokens por cada dólar." },
-        { id: "legendario", label: "Legendario", tier: "gold", stars: 4, text: "El pack de los que mandan en GHOST ARENA." }
-      ];
-      el.innerHTML = `<div class="tcg-row">${P.map((p, i) => {
-        const r = RAR[Math.min(i, RAR.length - 1)];
-        const img = `/assets/img/ranks/${r.tier}.webp`, col = A.tiers[r.tier].color;
-        return `<article class="tcg-wrap" data-r="${r.id}">
-          <div class="tcg" style="--c:${col}" tabindex="0" aria-label="${nf(p.tokens)} tokens, rareza ${r.label}">
-            <div class="tcg-in">
-              <div class="tcg-top"><span class="tcg-name display">${nf(p.tokens)}</span><span class="tcg-unit">${esc(A.store.currency || "tokens")}</span><span class="tcg-stars">${"★".repeat(r.stars)}</span></div>
-              <div class="tcg-art"><i class="tcg-rays"></i>
-                <span class="rk tok" style="--s:118px;--c:${col};--img:url('${img}')" aria-hidden="true"><span class="rk-spin" style="animation-delay:-${i * 0.9}s">
-                  <img src="${img}" alt="" class="rk-b2"><img src="${img}" alt="" class="rk-b1"><img src="${img}" alt="" class="rk-f"><i class="rk-glare" style="animation-delay:-${i * 0.9}s"></i></span></span>
-                ${p.bonus ? `<span class="tcg-bonus display">${esc(p.bonus)}</span>` : ""}
-              </div>
-              <div class="tcg-type"><span>Pack de tokens</span><b>${r.label}</b></div>
-              <div class="tcg-text">${esc(r.text)}</div>
-              <div class="tcg-foot"><span>GHOST ARENA · T01</span><span>${String(i + 1).padStart(3, "0")}/${String(P.length).padStart(3, "0")}</span></div>
-            </div>
-            <i class="tcg-holo"></i><i class="tcg-glare"></i>
-          </div>
-          <div class="tcg-buy"><span class="display">${esc(p.price)}</span><button class="btn ${r.id === "legendario" ? "btn-gold" : "btn-ghost"} btn-sm" data-buy="${esc(p.id)}">Comprar</button></div>
-        </article>`;
-      }).join("")}</div><div class="pack-msg" id="pack-msg" hidden></div>`;
-      // Inclinación 3D + brillo holográfico siguiendo el ratón
-      $$(".tcg", el).forEach((c) => {
-        c.addEventListener("pointermove", (e) => {
-          const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-          c.classList.add("on");
-          c.style.setProperty("--rx", ((0.5 - y) * 18).toFixed(1) + "deg");
-          c.style.setProperty("--ry", ((x - 0.5) * 22).toFixed(1) + "deg");
-          c.style.setProperty("--mx", (x * 100).toFixed(1) + "%");
-          c.style.setProperty("--my", (y * 100).toFixed(1) + "%");
-        });
-        c.addEventListener("pointerleave", () => { c.classList.remove("on"); ["--rx", "--ry", "--mx", "--my"].forEach((k) => c.style.removeProperty(k)); });
-      });
+      const TIERS = ["silver", "platinum", "diamond", "gold"], RAR = ["Común", "Raro", "Épico", "Legendario"];
+      el.innerHTML = `<div class="shelf" style="--n:${P.length}">${P.map((p, i) => sobre({
+        title: nf(p.tokens), unit: A.store.currency || "tokens", sub: RAR[Math.min(i, 3)], tier: TIERS[Math.min(i, 3)], badge: p.bonus || "",
+        name: `${nf(p.tokens)} tokens`, price: p.price, i,
+        action: `<button class="btn ${p.best ? "btn-gold" : "btn-ghost"} btn-sm" data-buy="${esc(p.id)}">Comprar</button>`
+      })).join("")}</div><div class="pack-msg" id="pack-msg" hidden></div>`;
       el.addEventListener("click", async (e) => {
         const b = e.target.closest("[data-buy]"); if (!b) return;
         const me = await getMe();
