@@ -61,10 +61,20 @@
       <a class="logo" href="/" aria-label="${esc(A.brand)} inicio"><img src="${esc(A.logo)}" data-logo alt="">GHOST <b>ARENA</b></a>
       <nav class="nav" id="nav">${NAV.map(([l, h]) => `<a href="${h}"${location.pathname.replace(/\.html$/, "").replace(/\/$/, "") === h ? ' aria-current="page"' : ""}>${l}</a>`).join("")}</nav>
       <a class="status" href="/estado" id="srv-status" title="Estado del servidor"><i></i><span>consultando…</span></a>
+      <button class="mode-btn" id="mode-btn" type="button" aria-label="Cambiar estilo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3Z"/><circle cx="7.5" cy="11" r="1.2" fill="currentColor"/><circle cx="10.5" cy="7" r="1.2" fill="currentColor"/><circle cx="15" cy="7.5" r="1.2" fill="currentColor"/></svg><span></span></button>
       <a class="acct" id="acct" href="/auth/discord/login?next=${encodeURIComponent(location.pathname)}">${ICONS.discord}<span>Entrar</span></a>
       <a class="btn btn-gold btn-sm" href="${esc(joinUrl())}">Jugar</a>
       <button class="burger" aria-label="Menú" aria-controls="nav" aria-expanded="false"><span></span><span></span><span></span></button>
     </div></header>`;
+    const mb = $("#mode-btn");
+    const setMode = (m) => {
+      document.documentElement.dataset.mode = m;
+      try { localStorage.setItem("ga_mode", m); } catch {}
+      $("span", mb).textContent = m === "cartoon" ? "Cartoon" : "Clásico";
+      mb.setAttribute("aria-pressed", m === "cartoon");
+    };
+    setMode(document.documentElement.dataset.mode || "cartoon");
+    mb.addEventListener("click", () => setMode(document.documentElement.dataset.mode === "cartoon" ? "classic" : "cartoon"));
     const b = $(".burger");
     b.addEventListener("click", () => { const o = $("#nav").classList.toggle("open"); b.setAttribute("aria-expanded", o); });
   }
