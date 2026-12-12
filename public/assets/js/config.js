@@ -20,7 +20,7 @@ window.ARENA = {
   discord: "https://discord.gg/Z2peH6mtKV",
   socials: {
     discord: "https://discord.gg/Z2peH6mtKV",
-    tiktok: "https://www.tiktok.com/@ghostnetx",
+    tiktok: "https://www.tiktok.com/@gho5tn3tx",
     x: "",
     twitch: "",
     instagram: "",
