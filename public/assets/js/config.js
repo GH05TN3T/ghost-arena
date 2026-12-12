@@ -36,62 +36,75 @@ window.ARENA = {
 
   // Base de la API del server. Vacío = usa los datos de este archivo.
   // Ej: "https://api.ghostdev.store/arena"
-  apiBase: "",
+  apiBase: "/api",
 
   owners: "GhostDev",
   dev: "GhostDev · ghostdev.store",
 
   season: { name: "Temporada 01 — Génesis", ends: "2027-02-28T23:59:00-04:00", prizePool: "10.000 COINS" },
 
+  // Mismos modos que ghostdev_pvp (general = puntos totales)
   modes: [
-    { id: "5v5", label: "Hopouts 5v5" },
-    { id: "duo", label: "Dúo" },
+    { id: "general", label: "General" },
+    { id: "hopouts", label: "Hopouts 5v5" },
     { id: "duel", label: "Duelo 1v1" },
-    { id: "koth", label: "Rey de la Colina" },
-    { id: "clans", label: "Clanes" }
+    { id: "crossfire", label: "Crossfire" },
+    { id: "facecheck", label: "Facecheck" }
   ],
 
+  // Mismos rangos que ghostdev_pvp (shared/ranks.lua) — min = puntos
+  tiers: {
+    bronze:   { label: "Bronce",   color: "#b0703c" },
+    silver:   { label: "Plata",    color: "#cdd0d6" },
+    gold:     { label: "Oro",      color: "#c8a02a" },
+    platinum: { label: "Platino",  color: "#78d6cd" },
+    diamond:  { label: "Diamante", color: "#96b6ff" },
+    elite:    { label: "Élite",    color: "#e0433a" }
+  },
   ranks: [
-    { id: "hierro", label: "Hierro", min: 0, color: "#6b6b6b" },
-    { id: "bronce", label: "Bronce", min: 800, color: "#9a6a3c" },
-    { id: "plata", label: "Plata", min: 1000, color: "#c9c9c9" },
-    { id: "oro", label: "Oro", min: 1200, color: "#c8a02a" },
-    { id: "platino", label: "Platino", min: 1350, color: "#8fd3cf" },
-    { id: "diamante", label: "Diamante", min: 1500, color: "#9db8ff" },
-    { id: "espectro", label: "Espectro", min: 1650, color: "#ffffff" }
+    { name: "Bronce 3", tier: "bronze", min: 0 },     { name: "Bronce 2", tier: "bronze", min: 100 },   { name: "Bronce 1", tier: "bronze", min: 200 },
+    { name: "Plata 3", tier: "silver", min: 320 },    { name: "Plata 2", tier: "silver", min: 440 },    { name: "Plata 1", tier: "silver", min: 560 },
+    { name: "Oro 3", tier: "gold", min: 700 },        { name: "Oro 2", tier: "gold", min: 850 },        { name: "Oro 1", tier: "gold", min: 1000 },
+    { name: "Platino 3", tier: "platinum", min: 1180 }, { name: "Platino 2", tier: "platinum", min: 1360 }, { name: "Platino 1", tier: "platinum", min: 1540 },
+    { name: "Diamante", tier: "diamond", min: 1750 }, { name: "Élite", tier: "elite", min: 2100 }
   ],
 
   // ---- DATOS DE EJEMPLO (se reemplazan con apiBase) ----
   leaderboard: {
-    "5v5": [
-      { name: "Phantom", clan: "GHST", country: "do", mmr: 1712, kd: 1.41, wr: 71, matches: 388 },
-      { name: "N0ctis", clan: "VOID", country: "mx", mmr: 1654, kd: 1.33, wr: 66, matches: 412 },
-      { name: "Kaizer", clan: "GHST", country: "co", mmr: 1601, kd: 1.29, wr: 63, matches: 297 },
-      { name: "Lúgubre", clan: "CRPT", country: "ar", mmr: 1577, kd: 1.22, wr: 61, matches: 350 },
-      { name: "Sombra", clan: "VOID", country: "do", mmr: 1540, kd: 1.19, wr: 60, matches: 281 },
-      { name: "Ecto", clan: "", country: "pr", mmr: 1498, kd: 1.15, wr: 58, matches: 233 },
-      { name: "Wraith", clan: "CRPT", country: "ve", mmr: 1466, kd: 1.12, wr: 57, matches: 319 },
-      { name: "Banshee", clan: "HNT", country: "cl", mmr: 1430, kd: 1.08, wr: 55, matches: 204 }
+    "general": [
+      { name: "Phantom", clan: "GHST", country: "do", points: 2140, kd: 1.41, wr: 71, matches: 388 },
+      { name: "N0ctis", clan: "VOID", country: "mx", points: 2068, kd: 1.33, wr: 66, matches: 412 },
+      { name: "Kaizer", clan: "GHST", country: "co", points: 2001, kd: 1.29, wr: 63, matches: 297 },
+      { name: "Lúgubre", clan: "CRPT", country: "ar", points: 1971, kd: 1.22, wr: 61, matches: 350 },
+      { name: "Sombra", clan: "VOID", country: "do", points: 1925, kd: 1.19, wr: 60, matches: 281 },
+      { name: "Ecto", clan: "", country: "pr", points: 1872, kd: 1.15, wr: 58, matches: 233 },
+      { name: "Wraith", clan: "CRPT", country: "ve", points: 1832, kd: 1.12, wr: 57, matches: 319 },
+      { name: "Banshee", clan: "HNT", country: "cl", points: 1788, kd: 1.08, wr: 55, matches: 204 }
     ],
-    "duo": [
-      { name: "Kaizer & Ecto", clan: "GHST", country: "co", mmr: 1620, kd: 1.31, wr: 64, matches: 150 },
-      { name: "N0ctis & Sombra", clan: "VOID", country: "mx", mmr: 1588, kd: 1.27, wr: 62, matches: 171 },
-      { name: "Wraith & Lúgubre", clan: "CRPT", country: "ar", mmr: 1511, kd: 1.18, wr: 59, matches: 133 }
+    "hopouts": [
+      { name: "Phantom", clan: "GHST", country: "do", points: 2060, kd: 1.41, wr: 71, matches: 388 },
+      { name: "N0ctis", clan: "VOID", country: "mx", points: 2068, kd: 1.33, wr: 66, matches: 412 },
+      { name: "Kaizer", clan: "GHST", country: "co", points: 2001, kd: 1.29, wr: 63, matches: 297 },
+      { name: "Lúgubre", clan: "CRPT", country: "ar", points: 1971, kd: 1.22, wr: 61, matches: 350 },
+      { name: "Sombra", clan: "VOID", country: "do", points: 1925, kd: 1.19, wr: 60, matches: 281 },
+      { name: "Ecto", clan: "", country: "pr", points: 1872, kd: 1.15, wr: 58, matches: 233 },
+      { name: "Wraith", clan: "CRPT", country: "ve", points: 1832, kd: 1.12, wr: 57, matches: 319 },
+      { name: "Banshee", clan: "HNT", country: "cl", points: 1788, kd: 1.08, wr: 55, matches: 204 }
+    ],
+    "crossfire": [
+      { name: "Kaizer & Ecto", clan: "GHST", country: "co", points: 2025, kd: 1.31, wr: 64, matches: 150 },
+      { name: "N0ctis & Sombra", clan: "VOID", country: "mx", points: 1985, kd: 1.27, wr: 62, matches: 171 },
+      { name: "Wraith & Lúgubre", clan: "CRPT", country: "ar", points: 1889, kd: 1.18, wr: 59, matches: 133 }
     ],
     "duel": [
-      { name: "Phantom", clan: "GHST", country: "do", mmr: 1760, kd: 1.62, wr: 74, matches: 520 },
-      { name: "Banshee", clan: "HNT", country: "cl", mmr: 1602, kd: 1.38, wr: 65, matches: 402 },
-      { name: "Wraith", clan: "CRPT", country: "ve", mmr: 1555, kd: 1.24, wr: 61, matches: 366 }
+      { name: "Phantom", clan: "GHST", country: "do", points: 2200, kd: 1.62, wr: 74, matches: 520 },
+      { name: "Banshee", clan: "HNT", country: "cl", points: 2002, kd: 1.38, wr: 65, matches: 402 },
+      { name: "Wraith", clan: "CRPT", country: "ve", points: 1944, kd: 1.24, wr: 61, matches: 366 }
     ],
-    "koth": [
-      { name: "Sombra", clan: "VOID", country: "do", mmr: 1590, kd: 1.21, wr: 60, matches: 140 },
-      { name: "Ecto", clan: "", country: "pr", mmr: 1504, kd: 1.12, wr: 57, matches: 98 }
+    "facecheck": [
+      { name: "Sombra", clan: "VOID", country: "do", points: 1988, kd: 1.21, wr: 60, matches: 140 },
+      { name: "Ecto", clan: "", country: "pr", points: 1880, kd: 1.12, wr: 57, matches: 98 }
     ],
-    "clans": [
-      { name: "GHST · Ghost Squad", clan: "GHST", country: "do", mmr: 1688, kd: 1.30, wr: 68, matches: 96 },
-      { name: "VOID · Vacío", clan: "VOID", country: "mx", mmr: 1612, kd: 1.24, wr: 63, matches: 88 },
-      { name: "CRPT · Cripta", clan: "CRPT", country: "ar", mmr: 1540, kd: 1.17, wr: 59, matches: 81 }
-    ]
   },
 
   live: { matches: 0, players: 0, clanOfWeek: "GHST" },
@@ -123,6 +136,16 @@ window.ARENA = {
     buyUrl: "https://discord.gg/Z2peH6mtKV",
     botCommand: "/comprar",
     botChannel: "#tienda",
+    // Paquetes de tokens (los reales vienen del Worker en /api/site.json)
+    currency: "tokens",
+    packs: [
+      { id: "t500", tokens: 500, price: "5 USD" },
+      { id: "t1100", tokens: 1100, price: "10 USD", bonus: "+10%" },
+      { id: "t2400", tokens: 2400, price: "20 USD", bonus: "+20%" },
+      { id: "t6500", tokens: 6500, price: "50 USD", bonus: "+30%", best: true }
+    ],
+    // Cómo se paga (se muestra al crear el pedido)
+    payHow: "Abre un ticket en Discord con tu número de pedido y paga como siempre. Cuando el staff lo apruebe, los tokens te llegan solos al entrar al server.",
     products: [
       { id: "coins", name: "Coins", price: "desde 5 USD", desc: "La moneda de la arena. Todo lo demás se paga con esto.", tag: "Base" },
       { id: "vip", name: "VIP", price: "15 USD / mes", desc: "Cola prioritaria, tag dorado y skins de arma VIP.", tag: "Popular" },
@@ -132,8 +155,9 @@ window.ARENA = {
   },
 
   community: {
+    demo: true, // clan de la semana de ejemplo
     clan: { tag: "GHST", name: "Ghost Squad", rp: 1688, wr: 68, members: "12/15",
-      featured: [ { name: "Phantom", rank: "espectro" }, { name: "Kaizer", rank: "diamante" }, { name: "Ecto", rank: "platino" } ] },
+      featured: [ { name: "Phantom", points: 2140 }, { name: "Kaizer", points: 1790 }, { name: "Ecto", points: 1400 } ] },
     news: [
       { v: "1.0.0", date: "2026-12-11", title: "Abre GHOST ARENA", body: "Lobby nuevo, rangos con MMR, Hopouts 5v5, Dúo, Duelo y Rey de la Colina. Primera temporada en marcha." },
       { v: "0.9.0", date: "2026-12-01", title: "Beta cerrada", body: "Pruebas del HUD de partida, matchmaking y anti-cheat con la comunidad." }

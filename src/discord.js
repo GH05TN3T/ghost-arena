@@ -128,6 +128,13 @@ async function callback(request, env, url) {
   }
 }
 
+export async function currentUser(request, env) {
+  const s = await verify(getCookie(request, SESSION), env.SESSION_SECRET);
+  if (!s) return null;
+  const { exp, ...user } = s;
+  return user;
+}
+
 async function me(request, env) {
   const s = await verify(getCookie(request, SESSION), env.SESSION_SECRET);
   const h = { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" };

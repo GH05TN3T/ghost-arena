@@ -14,11 +14,16 @@
     { "pattern": "arena.ghostdev.store", "custom_domain": true }
   ],
   "observability": { "enabled": true },
-  // Secretos (NO van aquí): DISCORD_CLIENT_SECRET y SESSION_SECRET
+  "d1_databases": [
+    { "binding": "DB", "database_name": "ghost-arena", "database_id": "db21e7aa-d12e-46cb-8dff-68c990105498", "migrations_dir": "migrations" }
+  ],
+  // Secretos (NO van aquí): DISCORD_CLIENT_SECRET, SESSION_SECRET, ARENA_SERVER_KEY y (opcional) DISCORD_WEBHOOK_URL
   //   → Cloudflare: Worker → Settings → Variables and Secrets → Add → tipo Secret
   "vars": {
     "DISCORD_CLIENT_ID": "1580050803325145161",
     "DISCORD_INVITE": "Z2peH6mtKV"
+    // ADMIN_DISCORD_IDS (IDs del staff para /admin, separados por coma): ponlo en el panel de
+    // Cloudflare como variable de texto; keep_vars hace que el deploy no lo borre.
     // "FIVEM_ENDPOINT": "http://fivem.ghostdev.store:30120",
     // "FIVEM_CFX_CODE": ""
   },

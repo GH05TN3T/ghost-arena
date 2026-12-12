@@ -6,10 +6,26 @@
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const nf = (n, d = 0) => Number(n).toLocaleString("es-DO", { minimumFractionDigits: d, maximumFractionDigits: d });
   const flag = (cc) => cc ? cc.toUpperCase().replace(/./g, (c) => String.fromCodePoint(127397 + c.charCodeAt(0))) : "";
-  const rankFor = (mmr) => [...A.ranks].reverse().find((r) => mmr >= r.min) || A.ranks[0];
-  const rankBadge = (r, big) => `<span class="rank${big ? " big" : ""}" style="--c:${r.color}"><i></i>${esc(r.label)}</span>`;
+  const rankFor = (pts) => [...A.ranks].reverse().find((r) => (pts || 0) >= r.min) || A.ranks[0];
+  // Emblema 3D: la flor del tier girando con glare. size: sm (filas) · md · lg · xl
+  const rankIcon = (tier, size = "sm") => {
+    const t = A.tiers[tier] || A.tiers.bronze, img = `/assets/img/ranks/${tier}.webp`;
+    return `<span class="rk rk-${size}" style="--c:${t.color};--img:url('${img}')" aria-hidden="true"><span class="rk-spin">
+      <img src="${img}" alt="" class="rk-b2"><img src="${img}" alt="" class="rk-b1"><img src="${img}" alt="" class="rk-f"><i class="rk-glare"></i></span></span>`;
+  };
+  const rankBadge = (r, size = "sm") => `<span class="rank rank-${size}" style="--c:${(A.tiers[r.tier] || {}).color}">${rankIcon(r.tier, size)}<span>${esc(r.name)}</span></span>`;
   const demo = () => (A.demo ? `<span class="demo-tag">DEMO</span>` : "");
   if (A.logo) document.documentElement.style.setProperty("--logo", `url("${A.logo}")`);
+  const api = async (path, opts = {}) => {
+    const r = await fetch(path, { credentials: "same-origin", cache: "no-store", ...opts, headers: { "content-type": "application/json", ...(opts.headers || {}) } });
+    let d = {}; try { d = await r.json(); } catch {}
+    return { status: r.status, ...d };
+  };
+  const coin = (size = 34) => `<span class="coin" style="--z:${size}px"><img src="${esc(A.logo)}" alt=""></span>`;
+  const ago = (t) => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? "ahora" : m < 60 ? `hace ${m} min` : m < 1440 ? `hace ${Math.round(m / 60)} h` : new Date(t).toLocaleDateString("es-DO"); };
+  const STATUS = { pending: ["Pendiente", "st-wait"], approved: ["Aprobado · por entregar", "st-ok"], delivered: ["Entregado", "st-done"], rejected: ["Rechazado", "st-bad"], failed: ["Falló la entrega", "st-bad"], cancelled: ["Cancelado", "st-off"] };
+  const statusTag = (st) => `<span class="st ${(STATUS[st] || [])[1] || ""}">${esc((STATUS[st] || [st])[0])}</span>`;
+  const ORDER_ERR = { sin_sesion: "Entra con Discord para comprar.", demasiados_pendientes: "Ya tienes 3 pedidos pendientes. Espera a que el staff los revise.", paquete_invalido: "Ese paquete no existe.", sin_base_de_datos: "La tienda no está disponible ahora mismo." };
   const joinUrl = () => A.cfxJoin || `fivem://connect/${A.connect}`;
 
   function avatar(name, lg) {
@@ -65,7 +81,7 @@
       </div></section>
       <footer class="ftr"><div class="wrap">
         <div class="ftr-top">
-          <div class="brand"><a class="logo" href="/"><img src="${esc(A.logo)}" data-logo alt="">GHOST <b>ARENA</b></a><p>PvP competitivo en FiveM. Temporadas, rangos por MMR, torneos semanales y premios en coins.</p>${socials()}</div>
+          <div class="brand"><a class="logo" href="/"><img src="${esc(A.logo)}" data-logo alt="">GHOST <b>ARENA</b></a><p>PvP competitivo en FiveM. Temporadas, rangos por puntos, torneos semanales y premios en coins.</p>${socials()}</div>
           ${Object.entries(cols).map(([t, ls]) => `<div><h5>${t}</h5><ul>${ls.map(([l, h]) => `<li><a href="${esc(h)}"${/^https?:/.test(h) ? ' target="_blank" rel="noopener"' : ""}>${l}</a></li>`).join("")}</ul></div>`).join("")}
         </div>
         <div class="big-word">Ghost Arena</div>
@@ -77,21 +93,21 @@
   const mods = {
     leaderboard(el) {
       const render = (mode) => {
-        const list = (A.leaderboard[mode] || []).slice().sort((a, b) => b.mmr - a.mmr);
+        const list = (A.leaderboard[mode] || []).slice().sort((a, b) => b.points - a.points);
         const label = A.modes.find((m) => m.id === mode)?.label || mode;
         const c = list[0];
         $(".lb", el).innerHTML = c ? `
           <div class="card champ">
             <div><div class="mode">${esc(label)} · #1 de la temporada${demo()}</div>
               <div class="who">${avatar(c.name, true)}<div><div class="name display">${esc(c.name)}</div><div class="clan">${c.clan ? "[" + esc(c.clan) + "] " : ""}${flag(c.country)}</div></div></div>
-              ${rankBadge(rankFor(c.mmr), true)}</div>
-            <div><div class="stats"><div><strong>${nf(c.mmr)}</strong>MMR</div><div><strong>${nf(c.kd, 2)}</strong>K/D</div><div><strong>${c.wr}%</strong>Victorias</div><div><strong>${nf(c.matches)}</strong>Partidas</div></div>
+              ${rankBadge(rankFor(c.points), "lg")}</div>
+            <div><div class="stats"><div><strong>${nf(c.points)}</strong>Puntos</div><div><strong>${nf(c.kd, 2)}</strong>K/D</div><div><strong>${c.wr}%</strong>Victorias</div><div><strong>${nf(c.matches)}</strong>Partidas</div></div>
               <p class="prize">Si la temporada terminara hoy se lleva <b>${esc(A.season.prizePool)}</b>.</p></div>
           </div>
           <div class="card rows">${list.slice(0, 8).map((p, i) => `
             <div class="row"><span class="pos">${String(i + 1).padStart(2, "0")}</span>${avatar(p.name)}
               <span class="n">${esc(p.name)}${p.clan ? `<small>[${esc(p.clan)}]</small>` : ""}</span>
-              <span class="flag">${flag(p.country)}</span><span class="mmr">${nf(p.mmr)}</span></div>`).join("")}
+              <span class="flag">${flag(p.country)}</span>${rankIcon(rankFor(p.points).tier)}<span class="mmr">${nf(p.points)}</span></div>`).join("")}
             <div style="padding:16px 14px 10px"><a class="link-arrow" href="/rankings?modo=${encodeURIComponent(mode)}">Ranking completo ${esc(label)}</a></div>
           </div>` : `<div class="card" style="padding:40px">Sin datos aún.</div>`;
       };
@@ -102,7 +118,7 @@
       });
       render(A.modes[0].id);
       $(".live", el).innerHTML = `
-        <div class="card"><span class="k">Partidas en curso</span><span class="v" data-live="matches">${A.live.matches}</span></div>
+        <div class="card"><span class="k">Jugando ahora</span><span class="v" data-live="matches">${A.live.matches}</span></div>
         <div class="card"><span class="k">Jugadores online</span><span class="v" data-live="players">—</span></div>
         <div class="card"><span class="k">Clan de la semana</span><span class="v gold">${esc(A.live.clanOfWeek)}</span></div>`;
     },
@@ -133,10 +149,10 @@
     community(el) {
       const c = A.community.clan;
       el.innerHTML = `
-        <div class="card clan" id="clanes"><span class="eyebrow">Clan de la semana${demo()}</span>
+        <div class="card clan" id="clanes"><span class="eyebrow">Clan de la semana${A.community.demo !== false ? '<span class="demo-tag">DEMO</span>' : ""}</span>
           <div style="display:flex;align-items:flex-end;flex-wrap:wrap;gap:6px 18px;margin:18px 0 8px"><span class="tagbig">${esc(c.tag)}</span><span class="display" style="font-size:28px">${esc(c.name)}</span></div>
           <div class="stats" style="grid-template-columns:repeat(3,1fr)"><div><strong>${nf(c.rp)}</strong>Clan RP</div><div><strong>${c.wr}%</strong>Victorias</div><div><strong>${esc(c.members)}</strong>Miembros</div></div>
-          <div class="members">${c.featured.map((m) => `<div class="card">${avatar(m.name)}<b>${esc(m.name)}</b>${rankBadge(A.ranks.find((r) => r.id === m.rank) || A.ranks[0])}</div>`).join("")}</div>
+          <div class="members">${c.featured.map((m) => `<div class="card">${avatar(m.name)}<b>${esc(m.name)}</b>${rankBadge(rankFor(m.points))}</div>`).join("")}</div>
         </div>
         <div class="card news" id="novedades">${A.community.news.map((n) => `
           <a href="/comunidad#v${esc(n.v)}"><div class="meta"><b>v${esc(n.v)}</b><span>${new Date(n.date + "T12:00").toLocaleDateString("es-DO", { day: "2-digit", month: "2-digit", year: "numeric" })}</span></div>
@@ -148,10 +164,10 @@
       const start = new URLSearchParams(location.search).get("modo") || A.modes[0].id;
       tabs.innerHTML = A.modes.map((m) => `<button class="tab" role="tab" aria-selected="${m.id === start}" data-mode="${m.id}">${esc(m.label)}</button>`).join("");
       const render = (mode) => {
-        const list = (A.leaderboard[mode] || []).slice().sort((a, b) => b.mmr - a.mmr);
+        const list = (A.leaderboard[mode] || []).slice().sort((a, b) => b.points - a.points);
         body.innerHTML = list.map((p, i) => `<tr><td class="pos">${String(i + 1).padStart(2, "0")}</td>
           <td><div style="display:flex;align-items:center;gap:12px">${avatar(p.name)}<div><b>${esc(p.name)}</b><div class="mono mute" style="font-size:11px">${p.clan ? "[" + esc(p.clan) + "]" : ""} ${flag(p.country)}</div></div></div></td>
-          <td class="hide-sm">${rankBadge(rankFor(p.mmr))}</td><td class="num">${nf(p.mmr)}</td><td class="num hide-sm">${nf(p.kd, 2)}</td><td class="num hide-sm">${p.wr}%</td><td class="num hide-sm">${nf(p.matches)}</td></tr>`).join("")
+          <td class="hide-sm">${rankBadge(rankFor(p.points))}</td><td class="num">${nf(p.points)}</td><td class="num hide-sm">${nf(p.kd, 2)}</td><td class="num hide-sm">${p.wr}%</td><td class="num hide-sm">${nf(p.matches)}</td></tr>`).join("")
           || `<tr><td colspan="7" class="mute">Sin datos aún.</td></tr>`;
       };
       tabs.addEventListener("click", (e) => { const t = e.target.closest(".tab"); if (!t) return; $$(".tab", el).forEach((x) => x.setAttribute("aria-selected", x === t)); render(t.dataset.mode); history.replaceState(null, "", "?modo=" + t.dataset.mode); });
@@ -159,7 +175,11 @@
     },
 
     ranks(el) {
-      el.innerHTML = A.ranks.map((r) => `<div class="card">${rankBadge(r, true)}<span class="mmr">${nf(r.min)}+ MMR</span></div>`).join("");
+      el.innerHTML = Object.entries(A.tiers).map(([id, t]) => {
+        const subs = A.ranks.filter((r) => r.tier === id);
+        return `<div class="card">${rankIcon(id, "lg")}<b class="display" style="color:${t.color}">${esc(t.label)}</b>
+          <span class="mmr">${subs.length > 1 ? subs.map((r) => r.name.replace(t.label, "").trim() + " · " + nf(r.min)).join("<br>") : nf(subs[0].min) + "+ pts"}</span></div>`;
+      }).join("");
     },
 
     countdown(el) {
@@ -216,15 +236,110 @@
         <div class="prof-grid">
           <div class="card prof-box">${m ? `<span class="ok-dot"></span><h3>Estás en el Discord</h3><p class="mute">${m.nick ? `Apodo: <b>${esc(m.nick)}</b> · ` : ""}${m.roles} rol${m.roles === 1 ? "" : "es"}${m.joined ? ` · desde ${new Date(m.joined).toLocaleDateString("es-DO")}` : ""}</p>`
             : `<span class="ok-dot off"></span><h3>No estás en el Discord</h3><p class="mute">Únete para entrar a la lista de acceso del server.</p><a class="btn btn-gold btn-sm" href="${esc(A.discord)}" target="_blank" rel="noopener">Unirme</a>`}</div>
-          <div class="card prof-box"><h3>Coins y tienda</h3><p class="mute">Compra con el bot en Discord${A.store.botCommand ? ` (<code>${esc(A.store.botCommand)}</code>)` : ""}. Todo se asocia a esta cuenta.</p><a class="btn btn-ghost btn-sm" href="/tienda">Ir a la tienda</a></div>
-          <div class="card prof-box"><h3>Estadísticas</h3><p class="mute">Tu MMR, rango y partidas aparecerán aquí cuando ghostdev_pvp conecte con la web.</p></div>
-        </div>`;
+          <div class="card prof-box"><h3>Tokens</h3><p class="mute">Compra paquetes en la web; el staff aprueba y te llegan al entrar al server.</p><a class="btn btn-ghost btn-sm" href="/tienda">Comprar tokens</a></div>
+          <div class="card prof-box" id="prof-rank"><h3>Rango</h3><p class="mute">Cargando…</p></div>
+        </div>
+        <div id="prof-stats"></div>
+        <div id="pedidos"></div>`;
+      const d = await api("/api/player/me");
+      const s = d.stats, rb = $("#prof-rank", el);
+      if (!s) {
+        rb.innerHTML = `<h3>Sin partidas aún</h3><p class="mute">Juega una partida en GHOST ARENA con este Discord abierto y tus estadísticas aparecen aquí.</p>`;
+      } else {
+        const r = rankFor(s.points), next = A.ranks[A.ranks.indexOf(r) + 1];
+        const pct = next ? Math.round(((s.points - r.min) / (next.min - r.min)) * 100) : 100;
+        rb.innerHTML = `<div class="prof-rk">${rankIcon(r.tier, "md")}<div><h3 style="color:${A.tiers[r.tier].color}">${esc(r.name)}</h3><p class="mute">${nf(s.points)} pts · #${nf(s.position)}</p></div></div>
+          <div class="ev-bar" style="width:100%"><i style="width:${pct}%"></i></div><p class="mute" style="font-size:12px">${next ? `${nf(next.min - s.points)} pts para ${esc(next.name)}` : "Rango máximo"}</p>`;
+        const modes = A.modes.filter((m) => m.id !== "general" && s.modes?.[m.id]);
+        $("#prof-stats", el).innerHTML = `<div class="card prof-stats"><div class="stats" style="grid-template-columns:repeat(6,minmax(0,1fr))">
+            <div><strong>${nf(s.points)}</strong>Puntos</div><div><strong>${nf(s.kd, 2)}</strong>K/D</div><div><strong>${s.wr}%</strong>Victorias</div>
+            <div><strong>${nf(s.matches)}</strong>Partidas</div><div><strong>${nf(s.kills)}</strong>Kills</div><div><strong>${nf(s.best_streak)}</strong>Mejor racha</div></div>
+          ${modes.length ? `<div class="prof-modes">${modes.map((m) => { const x = s.modes[m.id]; return `<div><span class="mono mute">${esc(m.label)}</span><b>${nf(x.points)} pts</b><span class="mute">${x.wins}V · ${x.losses}D · ${nf(x.kills)} kills</span></div>`; }).join("")}</div>` : ""}</div>`;
+      }
+      const ords = d.orders || [];
+      $("#pedidos", el).innerHTML = `<div class="sec-head" style="margin:56px 0 20px"><div><div class="sec-num">Tus pedidos</div><h2 class="display" style="font-size:clamp(32px,4vw,52px)">Tokens</h2></div><a class="link-arrow" href="/tienda">Comprar más</a></div>
+        <div class="card" style="overflow:auto"><table class="table"><thead><tr><th>#</th><th>Paquete</th><th>Estado</th><th class="hide-sm">Fecha</th><th></th></tr></thead><tbody>
+        ${ords.map((o) => `<tr><td class="num">#${o.id}</td><td><b>${nf(o.tokens)}</b> <span class="mute">· ${esc(o.price)}</span></td><td>${statusTag(o.status)}${o.note ? `<div class="mute" style="font-size:12px">${esc(o.note)}</div>` : ""}</td>
+          <td class="mono mute hide-sm" style="font-size:12px">${ago(o.created)}</td><td>${o.status === "pending" ? `<button class="btn btn-ghost btn-sm" data-cancel="${o.id}">Cancelar</button>` : ""}</td></tr>`).join("")
+          || `<tr><td colspan="5" class="mute" style="padding:24px 16px">Aún no has comprado tokens.</td></tr>`}
+        </tbody></table></div>`;
+      el.onclick = async (e) => {
+        const b = e.target.closest("[data-cancel]"); if (!b) return;
+        b.disabled = true; await api(`/api/orders/${b.dataset.cancel}/cancel`, { method: "POST" }); mods.profile(el);
+      };
+    },
+
+    packs(el) {
+      const P = A.store.packs || [];
+      el.innerHTML = `<div class="packs">${P.map((p) => `
+        <article class="card pack${p.best ? " best" : ""}">
+          ${p.bonus ? `<span class="pack-bonus">${esc(p.bonus)}</span>` : ""}
+          <div class="pack-coins">${coin(56)}${p.tokens >= 1100 ? coin(44) : ""}${p.tokens >= 2400 ? coin(36) : ""}</div>
+          <div class="pack-n display">${nf(p.tokens)}</div><div class="pack-cur">${esc(A.store.currency || "tokens")}</div>
+          <div class="pack-price">${esc(p.price)}</div>
+          <button class="btn ${p.best ? "btn-gold" : "btn-ghost"} btn-sm" data-buy="${esc(p.id)}">Comprar</button>
+        </article>`).join("")}</div><div class="pack-msg" id="pack-msg" hidden></div>`;
+      el.addEventListener("click", async (e) => {
+        const b = e.target.closest("[data-buy]"); if (!b) return;
+        const me = await getMe();
+        if (!me) { location.href = "/auth/discord/login?next=" + encodeURIComponent(location.pathname); return; }
+        b.disabled = true; b.textContent = "Creando…";
+        const r = await api("/api/orders", { method: "POST", body: JSON.stringify({ pack: b.dataset.buy }) });
+        b.disabled = false; b.textContent = "Comprar";
+        const msg = $("#pack-msg", el); msg.hidden = false;
+        if (r.ok) {
+          msg.className = "pack-msg ok";
+          msg.innerHTML = `<b>Pedido #${r.order.id} creado</b> · ${nf(r.order.tokens)} ${esc(A.store.currency)} por ${esc(r.order.price)}.<br>${esc(A.store.payHow)}
+            <div class="hero-cta" style="margin-top:14px"><a class="btn btn-gold btn-sm" href="${esc(A.store.buyUrl || A.discord)}" target="_blank" rel="noopener">Abrir ticket en Discord</a><a class="btn btn-ghost btn-sm" href="/perfil#pedidos">Ver mis pedidos</a></div>`;
+        } else {
+          msg.className = "pack-msg err"; msg.textContent = ORDER_ERR[r.error] || "No se pudo crear el pedido. Intenta de nuevo.";
+        }
+        msg.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+    },
+
+    async admin(el) {
+      const me = await getMe();
+      if (!me) { el.innerHTML = `<div class="card prof-empty"><h2 class="display">Panel del staff</h2><p class="mute">Entra con tu Discord de staff.</p><a class="btn btn-gold" href="/auth/discord/login?next=/admin">${ICONS.discord} Entrar con Discord</a></div>`; return; }
+      const who = await api("/api/admin/me");
+      if (!who.admin) {
+        el.innerHTML = `<div class="card prof-empty"><h2 class="display">Sin acceso</h2><p class="mute">Tu cuenta no está en la lista del staff. Para darte acceso, pon tu ID en la variable <code>ADMIN_DISCORD_IDS</code> del Worker en Cloudflare.</p>
+          <div class="cmd"><code class="noprompt">${esc(who.id || me.id)}</code><button data-copy="${esc(who.id || me.id)}">Copiar ID</button></div></div>`;
+        return;
+      }
+      let st = "pending";
+      const TABS = [["pending", "Pendientes"], ["approved", "Por entregar"], ["failed", "Fallidos"], ["delivered", "Entregados"], ["rejected", "Rechazados"], ["all", "Todos"]];
+      const load = async () => {
+        const d = await api("/api/admin/orders?status=" + st);
+        const c = d.counts || {};
+        el.innerHTML = `<div class="tabs" role="tablist">${TABS.map(([k, l]) => `<button class="tab" aria-selected="${k === st}" data-st="${k}">${l}${c[k] ? ` · ${c[k]}` : ""}</button>`).join("")}</div>
+          <div class="card" style="overflow:auto"><table class="table adm"><thead><tr><th>#</th><th>Jugador</th><th>Tokens</th><th>Precio</th><th>Estado</th><th>Fecha</th><th></th></tr></thead><tbody>
+          ${(d.orders || []).map((o) => `<tr><td class="num">#${o.id}</td>
+            <td><b>${esc(o.discord_name || "—")}</b><div class="mono mute" style="font-size:11px">${esc(o.discord)}</div></td>
+            <td class="num">${nf(o.tokens)}</td><td class="num">${esc(o.price)}</td><td>${statusTag(o.status)}${o.note ? `<div class="mute" style="font-size:12px;margin-top:4px">${esc(o.note)}</div>` : ""}</td>
+            <td class="mono mute" style="font-size:12px">${ago(o.created)}</td>
+            <td class="adm-act">${o.status === "pending" ? `<button class="btn btn-gold btn-sm" data-act="approve" data-id="${o.id}">Aprobar</button><button class="btn btn-ghost btn-sm" data-act="reject" data-id="${o.id}">Rechazar</button>`
+              : o.status === "failed" ? `<button class="btn btn-gold btn-sm" data-act="retry" data-id="${o.id}">Reintentar</button><button class="btn btn-ghost btn-sm" data-act="reject" data-id="${o.id}">Rechazar</button>` : ""}</td></tr>`).join("")
+            || `<tr><td colspan="7" class="mute" style="padding:28px 16px">No hay pedidos aquí.</td></tr>`}
+          </tbody></table></div><p class="mute" style="margin-top:14px;font-size:13px">Se actualiza cada 20 s. Los aprobados se entregan solos cuando el jugador está conectado.</p>`;
+      };
+      el.addEventListener("click", async (e) => {
+        const t = e.target.closest("[data-st]"); if (t) { st = t.dataset.st; return load(); }
+        const b = e.target.closest("[data-act]"); if (!b) return;
+        let note = "";
+        if (b.dataset.act === "reject") { note = window.prompt ? (prompt("Motivo (opcional):") ?? null) : ""; if (note === null) return; }
+        b.disabled = true;
+        await api(`/api/admin/orders/${b.dataset.id}`, { method: "POST", body: JSON.stringify({ action: b.dataset.act, note }) });
+        load();
+      });
+      await load();
+      setInterval(() => { if (!document.hidden && !el.querySelector("button:disabled")) load(); }, 20000);
     },
 
     "status-big"(el) {
       el.innerHTML = `<div class="card"><span class="mono mute">ESTADO</span><div class="v" data-live="state">—</div></div>
         <div class="card"><span class="mono mute">JUGADORES</span><div class="v" data-live="players">—</div></div>
-        <div class="card"><span class="mono mute">PARTIDAS EN CURSO</span><div class="v" data-live="matches">${A.live.matches}</div></div>`;
+        <div class="card"><span class="mono mute">EN PARTIDA AHORA</span><div class="v" data-live="matches">${A.live.matches}</div></div>`;
     }
   };
   /* ---------- Discord: sesión y stats ---------- */
@@ -249,7 +364,7 @@
       $$('[data-dc="name"]').forEach((x) => g.name && (x.textContent = g.name));
       $$('[data-dc="members"]').forEach((x) => (x.textContent = g.members != null ? nf(g.members) : "—"));
       $$('[data-dc="online"]').forEach((x) => (x.innerHTML = `<i></i>${g.online != null ? nf(g.online) : "—"}`));
-      $$('[data-dc="icon"]').forEach((x) => g.icon && (x.innerHTML = `<img src="${esc(g.icon)}" alt="">`));
+      $$('[data-dc="icon"]').forEach((x) => { if (g.icon) { x.innerHTML = `<img src="${esc(g.icon)}" alt="">`; x.classList.add("has-img"); } });
       $$('[data-dc="invite"]').forEach((x) => g.invite && (x.href = g.invite));
       $$("[data-dc-line]").forEach((x) => { if (g.members != null) { x.hidden = false; x.innerHTML = `${ICONS.discord}<b>${nf(g.members)}</b> miembros · <b class="on">${nf(g.online ?? 0)}</b> en línea en el Discord`; } });
     } catch { /* sin stats: se queda el botón de invitación */ }
@@ -301,7 +416,12 @@
     if (A.apiBase) {
       try {
         const r = await fetch(A.apiBase.replace(/\/$/, "") + "/site.json", { cache: "no-store" });
-        if (r.ok) { Object.assign(A, await r.json()); A.demo = false; }
+        if (r.ok) {
+          const d = await r.json();
+          if (d.leaderboard) { A.leaderboard = d.leaderboard; A.demo = false; }
+          if (d.live) A.live = { ...A.live, ...d.live, matches: d.live.inMatch ?? A.live.matches };
+          if (d.packs?.length) A.store.packs = d.packs;
+        }
       } catch (e) { console.warn("[ARENA] API no disponible, usando datos locales", e); }
     }
     $$("[data-module]").forEach((el) => mods[el.dataset.module]?.(el));
