@@ -4,6 +4,8 @@
 //   ARENA_SERVER_KEY    (secret) misma clave que Config.ApiKey en ghostdev_arenaweb
 //   ADMIN_DISCORD_IDS   (var) IDs de Discord del staff, separados por coma
 //   DISCORD_WEBHOOK_URL (secret, opcional) canal del staff para avisar pedidos nuevos
+//   DISCORD_BOT_TOKEN   (secret) bot de la app de Discord, para publicar el panel de la tienda
+//   DISCORD_STORE_CHANNEL (var) canal donde va el embed de la tienda
 import { currentUser } from "./discord.js";
 
 // Paquetes de tokens. El id es lo que guarda el pedido; tokens es lo que entrega el server.
@@ -235,6 +237,87 @@ async function adminReview(request, env, user, id) {
 }
 
 /* ============================================================
+   PANEL DE LA TIENDA EN DISCORD (embed con logo y botones)
+   ============================================================ */
+const IMG_V = "1";
+const BOT_PERMS = 1024 + 2048 + 16384; // ver canal + enviar mensajes + insertar enlaces
+const botInvite = (env) => `https://discord.com/oauth2/authorize?client_id=${env.DISCORD_CLIENT_ID}&scope=bot&permissions=${BOT_PERMS}`;
+
+export function storePanel(origin) {
+  const fmt = (n) => n.toLocaleString("es-DO");
+  return {
+    embeds: [{
+      title: "TIENDA · GHOST ARENA",
+      url: `${origin}/tienda`,
+      color: 0xc8a02a,
+      description: "Recarga **tokens** con tu Discord en la web.\nEl staff aprueba el pago y te llegan **solos** al entrar al server.\n\u200b",
+      thumbnail: { url: `${origin}/assets/img/discord-logo.gif?v=${IMG_V}` },
+      image: { url: `${origin}/assets/img/discord-tienda.gif?v=${IMG_V}` },
+      fields: [
+        ...PACKS.map((p) => ({
+          name: `${p.best ? "★ " : ""}${fmt(p.tokens)} tokens${p.bonus ? `  ·  ${p.bonus}` : ""}`,
+          value: `\`${p.price}\``,
+          inline: true
+        })),
+        { name: "\u200b", value: "**Cómo comprar**\n`1` Entra en la web con Discord\n`2` Elige tu paquete y abre ticket con tu número de pedido\n`3` Al aprobarse, se entregan solos en el server" }
+      ],
+      footer: { text: "arena.ghostdev.store", icon_url: `${origin}/assets/img/favicon.png` }
+    }],
+    components: [{
+      type: 1,
+      components: [
+        { type: 2, style: 5, label: "Comprar tokens", url: `${origin}/tienda` },
+        { type: 2, style: 5, label: "Mi perfil", url: `${origin}/perfil` },
+        { type: 2, style: 5, label: "Rankings", url: `${origin}/rankings` }
+      ]
+    }],
+    allowed_mentions: { parse: [] }
+  };
+}
+
+const DISCORD_ERR = {
+  401: "El token del bot no es válido (DISCORD_BOT_TOKEN).",
+  403: "El bot no puede escribir en ese canal: invítalo al server y dale permiso de Ver canal, Enviar mensajes e Insertar enlaces.",
+  404: "Discord no encuentra ese canal (revisa DISCORD_STORE_CHANNEL)."
+};
+
+async function discordStatus(env) {
+  const row = await env.DB.prepare("SELECT value, updated FROM settings WHERE key = 'store_message'").first().catch(() => null);
+  return {
+    ok: true,
+    bot: Boolean(env.DISCORD_BOT_TOKEN),
+    channel: env.DISCORD_STORE_CHANNEL || null,
+    message: row?.value || null,
+    updated: row?.updated || null,
+    invite: env.DISCORD_CLIENT_ID ? botInvite(env) : null
+  };
+}
+
+async function publishStore(env, origin) {
+  if (!env.DISCORD_BOT_TOKEN) return bad("falta_bot_token");
+  if (!env.DISCORD_STORE_CHANNEL) return bad("falta_canal");
+  const ch = env.DISCORD_STORE_CHANNEL;
+  const headers = { authorization: `Bot ${env.DISCORD_BOT_TOKEN}`, "content-type": "application/json" };
+  const payload = JSON.stringify(storePanel(origin));
+  const row = await env.DB.prepare("SELECT value FROM settings WHERE key = 'store_message'").first().catch(() => null);
+  let r, action = "publicado";
+  if (row?.value) {
+    r = await fetch(`https://discord.com/api/v10/channels/${ch}/messages/${row.value}`, { method: "PATCH", headers, body: payload });
+    action = "actualizado";
+    if (r.status === 404) { r = null; action = "publicado"; } // lo borraron: se publica de nuevo
+  }
+  if (!r) r = await fetch(`https://discord.com/api/v10/channels/${ch}/messages`, { method: "POST", headers, body: payload });
+  if (!r.ok) {
+    const detail = await r.text().catch(() => "");
+    return out({ ok: false, error: DISCORD_ERR[r.status] || `Discord respondió ${r.status}`, detail: detail.slice(0, 300), invite: botInvite(env) }, 502);
+  }
+  const msg = await r.json();
+  await env.DB.prepare("INSERT INTO settings (key, value, updated) VALUES ('store_message', ?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated = excluded.updated")
+    .bind(msg.id, now()).run();
+  return out({ ok: true, action, message: msg.id, url: `https://discord.com/channels/${msg.guild_id || "@me"}/${ch}/${msg.id}` });
+}
+
+/* ============================================================
    ROUTER
    ============================================================ */
 export async function handleArena(request, env, url) {
@@ -280,6 +363,8 @@ export async function handleArena(request, env, url) {
     if (p === "/api/admin/me") return out({ ok: true, admin: isAdmin, id: user.id });
     if (!isAdmin) return bad("no_eres_staff", 403);
     if (p === "/api/admin/orders" && method === "GET") return adminList(env, url);
+    if (p === "/api/admin/discord" && method === "GET") return out(await discordStatus(env));
+    if (p === "/api/admin/discord/store" && method === "POST") return publishStore(env, url.origin);
     m = p.match(/^\/api\/admin\/orders\/(\d+)$/);
     if (m && method === "POST") return adminReview(request, env, user, Number(m[1]));
   }

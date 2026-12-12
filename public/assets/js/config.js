@@ -13,7 +13,8 @@ window.ARENA = {
   logo: "/assets/img/logo-arena.webp",
 
   // Comando de conexión FiveM (sin "connect ")
-  connect: "play.ghostdev.store",
+  // Dirección real del server (IP:puerto o cfx.re/join/xxxx). Vacío = el botón Jugar lleva a "Cómo jugar".
+  connect: "",
   // Link directo cfx (opcional). Si lo pones, el botón Jugar usa este.
   cfxJoin: "",
 

@@ -32,7 +32,7 @@
   const STATUS = { pending: ["Pendiente", "st-wait"], approved: ["Aprobado · por entregar", "st-ok"], delivered: ["Entregado", "st-done"], rejected: ["Rechazado", "st-bad"], failed: ["Falló la entrega", "st-bad"], cancelled: ["Cancelado", "st-off"] };
   const statusTag = (st) => `<span class="st ${(STATUS[st] || [])[1] || ""}">${esc((STATUS[st] || [st])[0])}</span>`;
   const ORDER_ERR = { sin_sesion: "Entra con Discord para comprar.", demasiados_pendientes: "Ya tienes 3 pedidos pendientes. Espera a que el staff los revise.", paquete_invalido: "Ese paquete no existe.", sin_base_de_datos: "La tienda no está disponible ahora mismo." };
-  const joinUrl = () => A.cfxJoin || `fivem://connect/${A.connect}`;
+  const joinUrl = () => A.cfxJoin || (A.connect ? `fivem://connect/${A.connect}` : "/como-jugar");
 
   function avatar(name, lg) {
     let h = 0; for (const c of name) h = (h * 31 + c.charCodeAt(0)) >>> 0;
@@ -90,7 +90,7 @@
     };
     ftr.outerHTML = `<section class="connect"><div class="wrap">
         <div><div class="sec-num">Conéctate</div><h2 class="display">Entra a la arena</h2>
-          <div class="cmd"><code id="cmd">connect ${esc(A.connect)}</code><button data-copy="connect ${esc(A.connect)}">Copiar</button></div>
+          ${A.connect ? `<div class="cmd"><code id="cmd">connect ${esc(A.connect)}</code><button data-copy="connect ${esc(A.connect)}">Copiar</button></div>` : `<p class="note" style="margin-top:18px">La dirección del server se da en el Discord.</p>`}
           <p class="note">Primero entra al Discord: el server usa lista de acceso. En PC abre FiveM, pulsa F8 y pega el comando.</p>
           <p class="dc-line" data-dc-line hidden></p></div>
         <div class="hero-cta"><a class="btn btn-gold" href="${esc(joinUrl())}">Jugar ahora</a><a class="btn btn-ghost" href="${esc(A.discord)}" target="_blank" rel="noopener">Discord</a></div>
@@ -327,11 +327,30 @@
         return;
       }
       let st = "pending";
+      el.innerHTML = `<div id="adm-dc"></div><div id="adm-orders"></div>`;
+      const box = $("#adm-orders", el), dc = $("#adm-dc", el);
+      const DCERR = { falta_bot_token: "Falta el secreto DISCORD_BOT_TOKEN en Cloudflare.", falta_canal: "Falta DISCORD_STORE_CHANNEL." };
+      const loadDc = async (msg) => {
+        const d = await api("/api/admin/discord");
+        dc.innerHTML = `<div class="card adm-dc"><div class="adm-dc-l"><img src="/assets/img/discord-logo.gif" alt="" width="64" height="64">
+            <div><h3 class="display">Tienda en Discord</h3>
+            <p class="mute">${d.message ? `Publicado en el canal <code>${esc(d.channel)}</code> · actualizado ${ago(d.updated)}` : `Canal <code>${esc(d.channel || "—")}</code> · aún no publicado`}</p>
+            ${!d.bot ? `<p class="mute" style="margin-top:6px">Para publicar: 1) en Discord Developer Portal → tu app → <b>Bot</b> → Reset Token y guárdalo en Cloudflare como secreto <code>DISCORD_BOT_TOKEN</code>. 2) <a class="gold" href="${esc(d.invite || "#")}" target="_blank" rel="noopener">Invita el bot a tu server</a>.</p>` : ""}
+            ${msg ? `<p class="${msg.ok ? "gold" : "alert"}" style="margin-top:8px">${esc(msg.text)}</p>` : ""}</div></div>
+          <button class="btn btn-gold" data-dc-pub ${d.bot ? "" : "disabled"}>${d.message ? "Actualizar embed" : "Publicar en Discord"}</button></div>`;
+      };
+      dc.addEventListener("click", async (e) => {
+        const b = e.target.closest("[data-dc-pub]"); if (!b) return;
+        b.disabled = true; b.textContent = "Publicando…";
+        const r = await api("/api/admin/discord/store", { method: "POST" });
+        loadDc(r.ok ? { ok: true, text: `Embed ${r.action} en Discord.` } : { ok: false, text: DCERR[r.error] || r.error || "No se pudo publicar." });
+      });
+      loadDc();
       const TABS = [["pending", "Pendientes"], ["approved", "Por entregar"], ["failed", "Fallidos"], ["delivered", "Entregados"], ["rejected", "Rechazados"], ["all", "Todos"]];
       const load = async () => {
         const d = await api("/api/admin/orders?status=" + st);
         const c = d.counts || {};
-        el.innerHTML = `<div class="tabs" role="tablist">${TABS.map(([k, l]) => `<button class="tab" aria-selected="${k === st}" data-st="${k}">${l}${c[k] ? ` · ${c[k]}` : ""}</button>`).join("")}</div>
+        box.innerHTML = `<div class="tabs" role="tablist">${TABS.map(([k, l]) => `<button class="tab" aria-selected="${k === st}" data-st="${k}">${l}${c[k] ? ` · ${c[k]}` : ""}</button>`).join("")}</div>
           <div class="card" style="overflow:auto"><table class="table adm"><thead><tr><th>#</th><th>Jugador</th><th>Tokens</th><th>Precio</th><th>Estado</th><th>Fecha</th><th></th></tr></thead><tbody>
           ${(d.orders || []).map((o) => `<tr><td class="num">#${o.id}</td>
             <td><b>${esc(o.discord_name || "—")}</b><div class="mono mute" style="font-size:11px">${esc(o.discord)}</div></td>
@@ -342,7 +361,7 @@
             || `<tr><td colspan="7" class="mute" style="padding:28px 16px">No hay pedidos aquí.</td></tr>`}
           </tbody></table></div><p class="mute" style="margin-top:14px;font-size:13px">Se actualiza cada 20 s. Los aprobados se entregan solos cuando el jugador está conectado.</p>`;
       };
-      el.addEventListener("click", async (e) => {
+      box.addEventListener("click", async (e) => {
         const t = e.target.closest("[data-st]"); if (t) { st = t.dataset.st; return load(); }
         const b = e.target.closest("[data-act]"); if (!b) return;
         let note = "";
@@ -352,7 +371,7 @@
         load();
       });
       await load();
-      setInterval(() => { if (!document.hidden && !el.querySelector("button:disabled")) load(); }, 20000);
+      setInterval(() => { if (!document.hidden && !box.querySelector("button:disabled")) load(); }, 20000);
     },
 
     "status-big"(el) {

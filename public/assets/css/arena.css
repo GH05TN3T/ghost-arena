@@ -362,6 +362,11 @@ code{font-family:var(--mono);background:rgba(255,255,255,.06);padding:1px 6px;bo
 @media (max-width:560px){.prof-stats .stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}.adm-act{flex-direction:column}}
 
 
+/* ---------- admin: tienda en Discord ---------- */
+.adm-dc{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:24px 28px;margin-bottom:28px;flex-wrap:wrap}
+.adm-dc-l{display:flex;gap:18px;align-items:center;min-width:0;flex:1}
+.adm-dc-l img{flex:none}.adm-dc h3{font-size:24px}
+.adm-dc .alert{margin:8px 0 0}
 /* ---------- vacío / podio ---------- */
 .lb .empty{grid-column:1/-1}
 .empty{padding:56px 30px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px}
