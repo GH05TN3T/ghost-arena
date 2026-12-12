@@ -120,16 +120,19 @@ async function callback(request, env, url) {
     if (!ur.ok) return fail(env, "usuario", `HTTP ${ur.status}`, clearState);
     const u = await ur.json();
 
-    // ¿Está en el Discord de GHOST ARENA?
-    let member = null;
-    try {
-      const g = await guildInfo(env);
-      if (g?.id) {
-        const mr = await fetch(`${API}/users/@me/guilds/${g.id}/member`, { headers: auth });
-        if (mr.ok) { const m = await mr.json(); member = { nick: m.nick || null, joined: m.joined_at || null, roles: (m.roles || []).length }; }
-        else member = false;
-      }
-    } catch {}
+    // ¿Está en el Discord de GHOST ARENA? (primero con el bot, que es fiable; si no, con el login)
+    let member = await memberViaBot(env, u.id);
+    if (member === null) {
+      try {
+        const g = await guildInfo(env);
+        if (g?.id) {
+          const mr = await fetch(`${API}/users/@me/guilds/${g.id}/member`, { headers: auth });
+          if (mr.ok) member = shapeMember(await mr.json());
+          else if (mr.status === 404) member = false;
+          else await logFail(env, "miembro_oauth", `HTTP ${mr.status} ${(await mr.text().catch(() => "")).slice(0, 150)}`);
+        }
+      } catch {}
+    }
 
     const session = {
       id: u.id,
@@ -146,6 +149,28 @@ async function callback(request, env, url) {
   }
 }
 
+const shapeMember = (m) => ({ nick: m.nick || null, joined: m.joined_at || null, roles: (m.roles || []).length });
+
+// Comprueba con el bot si un usuario está en el server. true/obj = sí · false = no · null = no se pudo saber
+export async function memberViaBot(env, userId) {
+  if (!env.DISCORD_BOT_TOKEN) return null;
+  try {
+    const g = await guildInfo(env);
+    if (!g?.id) return null;
+    const cache = typeof caches !== "undefined" ? caches.default : null;
+    const key = new Request(`https://cache.ghost-arena/member/${g.id}/${userId}`);
+    const hit = cache && (await cache.match(key));
+    if (hit) return await hit.json();
+    const r = await fetch(`${API}/guilds/${g.id}/members/${userId}`, { headers: { authorization: `Bot ${env.DISCORD_BOT_TOKEN}` } });
+    let res = null;
+    if (r.ok) res = shapeMember(await r.json());
+    else if (r.status === 404) res = false;
+    else { await logFail(env, "miembro_bot", `HTTP ${r.status} ${(await r.text().catch(() => "")).slice(0, 150)}`); return null; }
+    if (cache) await cache.put(key, new Response(JSON.stringify(res), { headers: { "cache-control": "max-age=120" } }));
+    return res;
+  } catch (e) { await logFail(env, "miembro_bot", e?.message || e); return null; }
+}
+
 export async function currentUser(request, env) {
   const s = await verify(getCookie(request, SESSION), sessionKey(env));
   if (!s) return null;
@@ -158,6 +183,9 @@ async function me(request, env) {
   const h = { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" };
   if (!s) return new Response(JSON.stringify({ user: null }), { status: 401, headers: h });
   const { exp, ...user } = s;
+  // Estado de miembro en vivo con el bot (si entra o sale del server se ve sin volver a loguear)
+  const live = await memberViaBot(env, user.id);
+  if (live !== null) user.member = live;
   return new Response(JSON.stringify({ user }), { headers: h });
 }
 

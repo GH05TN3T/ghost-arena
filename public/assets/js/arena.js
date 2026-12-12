@@ -253,7 +253,7 @@
           <a class="btn btn-ghost btn-sm" href="/auth/logout">Cerrar sesión</a>
         </div>
         <div class="prof-grid">
-          <div class="card prof-box">${m ? `<span class="ok-dot"></span><h3>Estás en el Discord</h3><p class="mute">${m.nick ? `Apodo: <b>${esc(m.nick)}</b> · ` : ""}${m.roles} rol${m.roles === 1 ? "" : "es"}${m.joined ? ` · desde ${new Date(m.joined).toLocaleDateString("es-DO")}` : ""}</p>`
+          <div class="card prof-box">${m === null || m === undefined ? `<span class="ok-dot" style="background:var(--gold);box-shadow:0 0 14px var(--gold)"></span><h3>Discord</h3><p class="mute">No se pudo comprobar ahora si estás en el server. Vuelve a cargar en un momento.</p>` : m ? `<span class="ok-dot"></span><h3>Estás en el Discord</h3><p class="mute">${m.nick ? `Apodo: <b>${esc(m.nick)}</b> · ` : ""}${m.roles} rol${m.roles === 1 ? "" : "es"}${m.joined ? ` · desde ${new Date(m.joined).toLocaleDateString("es-DO")}` : ""}</p>`
             : `<span class="ok-dot off"></span><h3>No estás en el Discord</h3><p class="mute">Únete para entrar a la lista de acceso del server.</p><a class="btn btn-gold btn-sm" href="${esc(A.discord)}" target="_blank" rel="noopener">Unirme</a>`}</div>
           <div class="card prof-box"><h3>Tokens</h3><p class="mute">Compra paquetes en la web; el staff aprueba y te llegan al entrar al server.</p><a class="btn btn-ghost btn-sm" href="/tienda">Comprar tokens</a></div>
           <div class="card prof-box" id="prof-rank"><h3>Rango</h3><p class="mute">Cargando…</p></div>
