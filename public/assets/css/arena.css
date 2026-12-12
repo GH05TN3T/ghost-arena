@@ -338,10 +338,10 @@ code{font-family:var(--mono);background:rgba(255,255,255,.06);padding:1px 6px;bo
 .pack:hover{transform:translateY(-4px);border-color:var(--gold-d)}
 .pack.best{border-color:var(--gold);background:linear-gradient(180deg,rgba(200,160,42,.14),transparent 60%),var(--bg2)}
 .pack-bonus{position:absolute;top:14px;right:14px;font-family:var(--mono);font-size:11px;padding:3px 8px;background:var(--gold);color:#0a0a0a}
-.pack-coins{display:flex;align-items:flex-end;justify-content:center;height:76px;margin-bottom:14px}
-.pack-coins .coin+.coin{margin-left:-14px}
-.pack-coins .coin:nth-child(1){animation:bob 3s ease-in-out infinite}.pack-coins .coin:nth-child(2){animation:bob 3s .4s ease-in-out infinite}.pack-coins .coin:nth-child(3){animation:bob 3s .8s ease-in-out infinite}
-@keyframes bob{50%{transform:translateY(-6px) rotateY(25deg)}}
+.pack-coins{display:flex;align-items:flex-end;justify-content:center;height:90px;margin-bottom:14px}
+.pack-coins{gap:6px;align-items:center}
+.pack-coins .tok:not(:only-child){margin-top:18px}
+.pack-coins .tok::after{display:block;bottom:-18%}
 .pack-n{font-size:46px;line-height:1}.pack-cur{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--mute)}
 .pack-price{font-family:var(--display);font-size:22px;color:var(--gold);margin:14px 0 18px}
 .pack .btn{width:100%}

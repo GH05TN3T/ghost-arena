@@ -21,7 +21,12 @@
     let d = {}; try { d = await r.json(); } catch {}
     return { status: r.status, ...d };
   };
-  const coin = (size = 34) => `<span class="coin" style="--z:${size}px"><img src="${esc(A.logo)}" alt=""></span>`;
+  // Token = la misma flor 3D de los rangos (oro) girando con glare
+  const coin = (size = 34, delay = 0) => {
+    const img = "/assets/img/ranks/gold.webp", d = `animation-delay:-${delay}s`;
+    return `<span class="rk tok" style="--s:${size}px;--c:#c8a02a;--img:url('${img}')" aria-hidden="true"><span class="rk-spin" style="${d}">
+      <img src="${img}" alt="" class="rk-b2"><img src="${img}" alt="" class="rk-b1"><img src="${img}" alt="" class="rk-f"><i class="rk-glare" style="${d}"></i></span></span>`;
+  };
   const ago = (t) => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? "ahora" : m < 60 ? `hace ${m} min` : m < 1440 ? `hace ${Math.round(m / 60)} h` : new Date(t).toLocaleDateString("es-DO"); };
   const STATUS = { pending: ["Pendiente", "st-wait"], approved: ["Aprobado · por entregar", "st-ok"], delivered: ["Entregado", "st-done"], rejected: ["Rechazado", "st-bad"], failed: ["Falló la entrega", "st-bad"], cancelled: ["Cancelado", "st-off"] };
   const statusTag = (st) => `<span class="st ${(STATUS[st] || [])[1] || ""}">${esc((STATUS[st] || [st])[0])}</span>`;
@@ -274,7 +279,7 @@
       el.innerHTML = `<div class="packs">${P.map((p) => `
         <article class="card pack${p.best ? " best" : ""}">
           ${p.bonus ? `<span class="pack-bonus">${esc(p.bonus)}</span>` : ""}
-          <div class="pack-coins">${coin(56)}${p.tokens >= 1100 ? coin(44) : ""}${p.tokens >= 2400 ? coin(36) : ""}</div>
+          <div class="pack-coins">${p.tokens >= 2400 ? coin(44, 1.4) : ""}${coin(68)}${p.tokens >= 1100 ? coin(44, 2.8) : ""}</div>
           <div class="pack-n display">${nf(p.tokens)}</div><div class="pack-cur">${esc(A.store.currency || "tokens")}</div>
           <div class="pack-price">${esc(p.price)}</div>
           <button class="btn ${p.best ? "btn-gold" : "btn-ghost"} btn-sm" data-buy="${esc(p.id)}">Comprar</button>
