@@ -18,9 +18,9 @@ window.ARENA = {
   // Link directo cfx (opcional). Si lo pones, el botón Jugar usa este.
   cfxJoin: "",
 
-  discord: "https://discord.gg/Z2peH6mtKV",
+  discord: "https://discord.gg/ghostarena",
   socials: {
-    discord: "https://discord.gg/Z2peH6mtKV",
+    discord: "https://discord.gg/ghostarena",
     tiktok: "https://www.tiktok.com/@gho5tn3tx",
     x: "",
     twitch: "",
@@ -107,7 +107,7 @@ window.ARENA = {
     intro: "Compras coins con el bot de Discord y las canjeas en el server. Sin Tebex, sin vueltas.",
     // A dónde manda el botón "Comprar con el bot" (canal de la tienda o la invitación)
     // Ej. canal: "https://discord.com/channels/<ID_SERVER>/<ID_CANAL>"
-    buyUrl: "https://discord.gg/Z2peH6mtKV",
+    buyUrl: "https://discord.gg/ghostarena",
     botCommand: "/comprar",
     botChannel: "#tienda",
     // Paquetes de tokens (los reales vienen del Worker en /api/site.json)

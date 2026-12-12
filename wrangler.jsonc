@@ -21,7 +21,7 @@
   //   → Cloudflare: Worker → Settings → Variables and Secrets → Add → tipo Secret
   "vars": {
     "DISCORD_CLIENT_ID": "1580050803325145161",
-    "DISCORD_INVITE": "Z2peH6mtKV",
+    "DISCORD_INVITE": "ghostarena",
     "DISCORD_GUILD_ID": "1532204888908365854",
     // IP:puerto del server FiveM (estado online/jugadores cuando el script no reporta)
     "FIVEM_HOST": "135.26.200.41",

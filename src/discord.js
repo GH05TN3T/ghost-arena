@@ -3,7 +3,7 @@
 //   DISCORD_CLIENT_ID      (var)     ID de la app de Discord
 //   DISCORD_CLIENT_SECRET  (secret)  Client Secret de la app  →  wrangler secret put DISCORD_CLIENT_SECRET
 //   SESSION_SECRET         (secret, opcional) firma la cookie; si falta se deriva de DISCORD_CLIENT_SECRET
-//   DISCORD_INVITE         (var)     código de invitación, ej. "Z2peH6mtKV"
+//   DISCORD_INVITE         (var)     código de invitación, ej. "ghostarena"
 //   DISCORD_REDIRECT_URI   (opcional) por defecto https://<dominio>/auth/discord/callback
 import { json } from "./status.js";
 import { sign, verify, getCookie, cookie, randomId } from "./session.js";
