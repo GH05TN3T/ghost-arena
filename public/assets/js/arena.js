@@ -291,14 +291,46 @@
 
     packs(el) {
       const P = A.store.packs || [];
-      el.innerHTML = `<div class="packs">${P.map((p) => `
-        <article class="card pack${p.best ? " best" : ""}">
-          ${p.bonus ? `<span class="pack-bonus">${esc(p.bonus)}</span>` : ""}
-          <div class="pack-coins">${p.tokens >= 2400 ? coin(44, 1.4) : ""}${coin(68)}${p.tokens >= 1100 ? coin(44, 2.8) : ""}</div>
-          <div class="pack-n display">${nf(p.tokens)}</div><div class="pack-cur">${esc(A.store.currency || "tokens")}</div>
-          <div class="pack-price">${esc(p.price)}</div>
-          <button class="btn ${p.best ? "btn-gold" : "btn-ghost"} btn-sm" data-buy="${esc(p.id)}">Comprar</button>
-        </article>`).join("")}</div><div class="pack-msg" id="pack-msg" hidden></div>`;
+      // Cartas coleccionables: rareza por posición del paquete
+      const RAR = [
+        { id: "comun", label: "Común", tier: "silver", stars: 1, text: "Lo justo para estrenarte en la arena." },
+        { id: "raro", label: "Raro", tier: "platinum", stars: 2, text: "Para los que ya le cogieron el gusto a la arena." },
+        { id: "epico", label: "Épico", tier: "diamond", stars: 3, text: "Sube de nivel: más tokens por cada dólar." },
+        { id: "legendario", label: "Legendario", tier: "gold", stars: 4, text: "El pack de los que mandan en GHOST ARENA." }
+      ];
+      el.innerHTML = `<div class="tcg-row">${P.map((p, i) => {
+        const r = RAR[Math.min(i, RAR.length - 1)];
+        const img = `/assets/img/ranks/${r.tier}.webp`, col = A.tiers[r.tier].color;
+        return `<article class="tcg-wrap" data-r="${r.id}">
+          <div class="tcg" style="--c:${col}" tabindex="0" aria-label="${nf(p.tokens)} tokens, rareza ${r.label}">
+            <div class="tcg-in">
+              <div class="tcg-top"><span class="tcg-name display">${nf(p.tokens)}</span><span class="tcg-unit">${esc(A.store.currency || "tokens")}</span><span class="tcg-stars">${"★".repeat(r.stars)}</span></div>
+              <div class="tcg-art"><i class="tcg-rays"></i>
+                <span class="rk tok" style="--s:118px;--c:${col};--img:url('${img}')" aria-hidden="true"><span class="rk-spin" style="animation-delay:-${i * 0.9}s">
+                  <img src="${img}" alt="" class="rk-b2"><img src="${img}" alt="" class="rk-b1"><img src="${img}" alt="" class="rk-f"><i class="rk-glare" style="animation-delay:-${i * 0.9}s"></i></span></span>
+                ${p.bonus ? `<span class="tcg-bonus display">${esc(p.bonus)}</span>` : ""}
+              </div>
+              <div class="tcg-type"><span>Pack de tokens</span><b>${r.label}</b></div>
+              <div class="tcg-text">${esc(r.text)}</div>
+              <div class="tcg-foot"><span>GHOST ARENA · T01</span><span>${String(i + 1).padStart(3, "0")}/${String(P.length).padStart(3, "0")}</span></div>
+            </div>
+            <i class="tcg-holo"></i><i class="tcg-glare"></i>
+          </div>
+          <div class="tcg-buy"><span class="display">${esc(p.price)}</span><button class="btn ${r.id === "legendario" ? "btn-gold" : "btn-ghost"} btn-sm" data-buy="${esc(p.id)}">Comprar</button></div>
+        </article>`;
+      }).join("")}</div><div class="pack-msg" id="pack-msg" hidden></div>`;
+      // Inclinación 3D + brillo holográfico siguiendo el ratón
+      $$(".tcg", el).forEach((c) => {
+        c.addEventListener("pointermove", (e) => {
+          const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+          c.classList.add("on");
+          c.style.setProperty("--rx", ((0.5 - y) * 18).toFixed(1) + "deg");
+          c.style.setProperty("--ry", ((x - 0.5) * 22).toFixed(1) + "deg");
+          c.style.setProperty("--mx", (x * 100).toFixed(1) + "%");
+          c.style.setProperty("--my", (y * 100).toFixed(1) + "%");
+        });
+        c.addEventListener("pointerleave", () => { c.classList.remove("on"); ["--rx", "--ry", "--mx", "--my"].forEach((k) => c.style.removeProperty(k)); });
+      });
       el.addEventListener("click", async (e) => {
         const b = e.target.closest("[data-buy]"); if (!b) return;
         const me = await getMe();
