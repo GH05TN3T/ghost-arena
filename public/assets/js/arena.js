@@ -13,7 +13,7 @@
     return `<span class="rk rk-${size}" style="--c:${t.color};--img:url('${img}')" aria-hidden="true"><span class="rk-spin">
       <img src="${img}" alt="" class="rk-b2"><img src="${img}" alt="" class="rk-b1"><img src="${img}" alt="" class="rk-f"><i class="rk-glare"></i></span></span>`;
   };
-  const rankBadge = (r, size = "sm") => `<span class="rank rank-${size}" style="--c:${(A.tiers[r.tier] || {}).color}">${rankIcon(r.tier, size)}<span>${esc(r.name)}</span></span>`;
+  const rankBadge = (r, size = "sm") => `<span class="rank rank-${size}" style="--c:${(A.tiers[r.tier] || {}).color}">${rankIcon(r.tier, size)}<span>${esc(r.name)}${(A.tiers[r.tier] || {}).star ? " ★" : ""}</span></span>`;
   const empty = (title, text) => `<div class="card empty"><img src="${esc(A.logo)}" alt="" class="empty-logo"><h3 class="display">${title}</h3><p class="mute">${text}</p></div>`;
   const top = (mode = "general") => (A.leaderboard[mode] || []).slice().sort((a, b) => b.points - a.points);
   if (A.logo) document.documentElement.style.setProperty("--logo", `url("${A.logo}")`);
@@ -216,9 +216,11 @@
 
     ranks(el) {
       el.innerHTML = Object.entries(A.tiers).map(([id, t]) => {
-        const subs = A.ranks.filter((r) => r.tier === id);
-        return `<div class="card">${rankIcon(id, "lg")}<b class="display" style="color:${t.color}">${esc(t.label)}</b>
-          <span class="mmr">${subs.length > 1 ? subs.map((r) => r.name.replace(t.label, "").trim() + " · " + nf(r.min)).join("<br>") : nf(subs[0].min) + "+ pts"}</span></div>`;
+        const r = A.ranks.find((x) => x.tier === id);
+        return `<div class="card rk-card${t.star ? " star" : ""}" style="--c:${t.color}">
+          <span class="rk-n mono">${String(t.n).padStart(2, "0")}</span>${t.star ? `<span class="rk-star">★</span>` : ""}
+          ${rankIcon(id, "lg")}<b class="display" style="color:${t.color}">${esc(t.label)}</b>
+          <span class="rk-desc">${esc(t.desc || "")}</span><span class="mmr">${r ? nf(r.min) + "+ MMR" : ""}</span></div>`;
       }).join("");
     },
 

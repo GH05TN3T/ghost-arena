@@ -51,21 +51,31 @@ window.ARENA = {
     { id: "facecheck", label: "Facecheck" }
   ],
 
-  // Mismos rangos que ghostdev_pvp (shared/ranks.lua) — min = puntos
+  // Rangos del lobby de GHOST ARENA (01–10). min = MMR mínimo para ese rango.
+  // ⚠ Umbrales provisionales: cámbialos por los de tu server.
   tiers: {
-    bronze:   { label: "Bronce",   color: "#b0703c" },
-    silver:   { label: "Plata",    color: "#cdd0d6" },
-    gold:     { label: "Oro",      color: "#c8a02a" },
-    platinum: { label: "Platino",  color: "#78d6cd" },
-    diamond:  { label: "Diamante", color: "#96b6ff" },
-    elite:    { label: "Élite",    color: "#e0433a" }
+    bronze:   { n: 1,  label: "Bronze",      desc: "Starting point",               color: "#cd7f3a" },
+    silver:   { n: 2,  label: "Silver",      desc: "Consistent combat",            color: "#c9ccd2" },
+    gold:     { n: 3,  label: "Gold",        desc: "Solid reflexes",               color: "#e2b23c" },
+    platinum: { n: 4,  label: "Platinum",    desc: "Developed game sense",         color: "#a9c3d9" },
+    diamond:  { n: 5,  label: "Diamond",     desc: "Top 5% of the base",           color: "#4fb3e8" },
+    master:   { n: 6,  label: "Master",      desc: "Elite aim & decision",         color: "#a855f7", star: true },
+    semipro:  { n: 7,  label: "Semipro",     desc: "Ready for the local scene",    color: "#4ade80", star: true },
+    elite:    { n: 8,  label: "Élite",       desc: "Competitive elite",            color: "#f59e0b", star: true },
+    pro:      { n: 9,  label: "Profesional", desc: "Absolute top of the season",   color: "#ececf0", star: true },
+    legend:   { n: 10, label: "Leyenda",     desc: "The pinnacle. Almost no one gets here", color: "#ffffff", star: true }
   },
   ranks: [
-    { name: "Bronce 3", tier: "bronze", min: 0 },     { name: "Bronce 2", tier: "bronze", min: 100 },   { name: "Bronce 1", tier: "bronze", min: 200 },
-    { name: "Plata 3", tier: "silver", min: 320 },    { name: "Plata 2", tier: "silver", min: 440 },    { name: "Plata 1", tier: "silver", min: 560 },
-    { name: "Oro 3", tier: "gold", min: 700 },        { name: "Oro 2", tier: "gold", min: 850 },        { name: "Oro 1", tier: "gold", min: 1000 },
-    { name: "Platino 3", tier: "platinum", min: 1180 }, { name: "Platino 2", tier: "platinum", min: 1360 }, { name: "Platino 1", tier: "platinum", min: 1540 },
-    { name: "Diamante", tier: "diamond", min: 1750 }, { name: "Élite", tier: "elite", min: 2100 }
+    { name: "Bronze", tier: "bronze", min: 0 },
+    { name: "Silver", tier: "silver", min: 900 },
+    { name: "Gold", tier: "gold", min: 1000 },
+    { name: "Platinum", tier: "platinum", min: 1100 },
+    { name: "Diamond", tier: "diamond", min: 1200 },
+    { name: "Master", tier: "master", min: 1300 },
+    { name: "Semipro", tier: "semipro", min: 1400 },
+    { name: "Élite", tier: "elite", min: 1500 },
+    { name: "Profesional", tier: "pro", min: 1650 },
+    { name: "Leyenda", tier: "legend", min: 1800 }
   ],
 
   // Ranking: lo manda el server (ghostdev_arenaweb) a /api/site.json. Aquí vacío a propósito.

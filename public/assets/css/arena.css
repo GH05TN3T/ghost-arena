@@ -251,7 +251,7 @@ section.sec{padding:110px 0;border-bottom:1px solid var(--line);position:relativ
 .table td.num{font-family:var(--mono)}
 .table td.pos{font-family:var(--display);font-size:20px;color:var(--dim);width:60px}
 .table tr:nth-child(-n+3) td.pos{color:var(--gold)}
-.ranks-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.ranks-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
 .ranks-grid .card{padding:26px 10px 22px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
 .ranks-grid .mmr{font-family:var(--mono);font-size:11px;color:var(--mute);line-height:1.7}
 .ranks-grid b.display{font-size:20px}
@@ -377,6 +377,15 @@ code{font-family:var(--mono);background:rgba(255,255,255,.06);padding:1px 6px;bo
 .pod .ava-img{width:52px;height:52px}
 [data-mode="cartoon"] .ava.ava-img{border-radius:50%;border:var(--o) solid var(--ink);box-shadow:3px 3px 0 var(--ink)}
 [data-mode="cartoon"] .champ .ava-img.lg{box-shadow:5px 5px 0 var(--gold)}
+/* ---------- tarjetas de rango 01–10 ---------- */
+.rk-card{position:relative;overflow:hidden}
+.rk-card::before{content:"";position:absolute;inset:0;background:radial-gradient(80% 50% at 50% 35%,color-mix(in srgb,var(--c) 16%,transparent),transparent 70%);pointer-events:none}
+.rk-card.star{border-color:color-mix(in srgb,var(--c) 45%,transparent)}
+.rk-n{position:absolute;top:10px;left:12px;font-size:11px;color:color-mix(in srgb,var(--c) 70%,#888)}
+.rk-star{position:absolute;top:8px;right:12px;color:var(--c);font-size:13px;text-shadow:0 0 8px var(--c)}
+.rk-desc{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);line-height:1.4;max-width:90%}
+.rk-card b.display{font-size:22px}
+.rk[style*="legend.webp"] .rk-f{filter:drop-shadow(0 0 calc(var(--s) * .12) #e2b23c) drop-shadow(0 0 calc(var(--s) * .05) #fff)}
 /* ---------- vacío / podio ---------- */
 .lb .empty{grid-column:1/-1}
 .empty{padding:56px 30px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px}
