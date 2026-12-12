@@ -236,7 +236,7 @@
       const ERR = { cancelado: "Cancelaste el inicio de sesión.", estado_invalido: "La sesión caducó, vuelve a intentarlo.", token: "Discord no aceptó el login. Revisa el Client Secret y la Redirect URI.", usuario: "No se pudo leer tu usuario de Discord.", discord: "Discord no respondió, intenta de nuevo.", no_configurado: "El login con Discord aún no está configurado en el servidor (revisa /api/auth-check)." };
       const me = await getMe();
       if (!me) {
-        el.innerHTML = `<div class="card prof-empty">${err ? `<p class="alert">${esc(ERR[err] || "Error al iniciar sesión.")}</p>` : ""}
+        el.innerHTML = `<div class="card prof-empty">${err ? `<p class="alert">${esc(ERR[err] || "Error al iniciar sesión.")}${new URLSearchParams(location.search).get("d") ? `<br><small class="mono">Detalle: ${esc(new URLSearchParams(location.search).get("d"))}</small>` : ""}</p>` : ""}
           <span class="dc-icon big">${ICONS.discord}</span>
           <h2 class="display">Entra con Discord</h2>
           <p class="mute">Tu cuenta de Discord es tu cuenta de la arena: perfil, compras con el bot y acceso al server.</p>

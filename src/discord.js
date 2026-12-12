@@ -71,19 +71,34 @@ function login(request, env, url) {
     response_type: "code",
     redirect_uri: redirectUri(env, url),
     scope: "identify guilds.members.read",
-    state,
-    prompt: "none"
+    state
   });
   return redirect(auth.toString(), [cookie(STATE, `${state}|${next}`, { maxAge: 600, secure: !isLocal(url) })]);
 }
+
+// Guarda el último fallo de login en D1 (settings.last_login_error) para poder revisarlo
+async function logFail(env, step, detail) {
+  try {
+    console.error("[login]", step, detail);
+    if (env.DB) await env.DB.prepare("INSERT INTO settings (key, value, updated) VALUES ('last_login_error', ?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated = excluded.updated")
+      .bind(JSON.stringify({ step, detail: String(detail).slice(0, 400) }), Date.now()).run();
+  } catch {}
+}
+const fail = async (env, step, detail, clear, code = step) => {
+  await logFail(env, step, detail);
+  return redirect(`/perfil?error=${code}&d=${encodeURIComponent(String(detail).slice(0, 80))}`, [clear]);
+};
 
 async function callback(request, env, url) {
   const secure = !isLocal(url);
   const clearState = cookie(STATE, "", { maxAge: 0, secure });
   const [saved, next] = (getCookie(request, STATE) || "").split("|");
   const code = url.searchParams.get("code");
-  if (url.searchParams.get("error")) return redirect("/perfil?error=cancelado", [clearState]);
-  if (!code || !saved || saved !== url.searchParams.get("state")) return redirect("/perfil?error=estado_invalido", [clearState]);
+  const derr = url.searchParams.get("error");
+  if (derr) return fail(env, "discord_error", `${derr}: ${url.searchParams.get("error_description") || ""}`, clearState, derr === "access_denied" ? "cancelado" : "discord");
+  if (!code) return fail(env, "sin_code", "Discord no devolvió code", clearState, "estado_invalido");
+  if (!saved) return fail(env, "sin_cookie_estado", "la cookie ga_oauth no llegó (¿bloqueo de cookies o dominio distinto?)", clearState, "estado_invalido");
+  if (saved !== url.searchParams.get("state")) return fail(env, "estado_distinto", "state no coincide", clearState, "estado_invalido");
 
   try {
     const tr = await fetch(`${API}/oauth2/token`, {
@@ -97,12 +112,12 @@ async function callback(request, env, url) {
         redirect_uri: redirectUri(env, url)
       })
     });
-    if (!tr.ok) return redirect("/perfil?error=token", [clearState]);
+    if (!tr.ok) return fail(env, "token", `HTTP ${tr.status} ${(await tr.text().catch(() => "")).slice(0, 200)}`, clearState);
     const tok = await tr.json();
     const auth = { authorization: `${tok.token_type || "Bearer"} ${tok.access_token}` };
 
     const ur = await fetch(`${API}/users/@me`, { headers: auth });
-    if (!ur.ok) return redirect("/perfil?error=usuario", [clearState]);
+    if (!ur.ok) return fail(env, "usuario", `HTTP ${ur.status}`, clearState);
     const u = await ur.json();
 
     // ¿Está en el Discord de GHOST ARENA?
@@ -126,8 +141,8 @@ async function callback(request, env, url) {
     };
     const token = await sign(session, sessionKey(env));
     return redirect(safeNext(next), [clearState, cookie(SESSION, token, { maxAge: DAYS30, secure })]);
-  } catch {
-    return redirect("/perfil?error=discord", [clearState]);
+  } catch (e) {
+    return fail(env, "excepcion", e?.message || e, clearState, "discord");
   }
 }
 
