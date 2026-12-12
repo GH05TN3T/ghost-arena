@@ -1,5 +1,6 @@
 // GET /api/status — estado del server FiveM
 // Variables (Worker → Settings → Variables and Secrets):
+//   FIVEM_HOST      ej. "135.26.200.41:30120"  IP:puerto del server (se consulta por socket TCP)
 //   FIVEM_ENDPOINT  ej. "http://fivem.ghostdev.store:30120"  (registro DNS gris / solo DNS, NO IP directa)
 //   FIVEM_CFX_CODE  ej. "abc123" (código de cfx.re/join) — alternativa si no hay endpoint
 //   ARENA_MATCHES_URL (opcional) URL que devuelve { matches: n } desde ghostdev_pvp
@@ -19,10 +20,20 @@ async function get(url, ms = 4000) {
   } finally { clearTimeout(t); }
 }
 
+import { socketGet } from "./rawhttp.js";
+
 export async function status(env) {
   const out = { online: false, players: 0, max: 0, hostname: "GHOST ARENA", matches: null, updated: new Date().toISOString() };
   try {
-    if (env.FIVEM_ENDPOINT) {
+    if (env.FIVEM_HOST) {
+      const r = await socketGet(env.FIVEM_HOST, "/dynamic.json");
+      if (r.status !== 200) throw new Error("HTTP " + r.status);
+      const d = JSON.parse(r.body);
+      out.online = true;
+      out.players = Number(d.clients) || 0;
+      out.max = Number(d.sv_maxclients) || 0;
+      out.hostname = String(d.hostname || out.hostname).replace(/\^\d/g, "");
+    } else if (env.FIVEM_ENDPOINT) {
       const base = env.FIVEM_ENDPOINT.replace(/\/$/, "");
       const d = await get(base + "/dynamic.json");
       out.online = true;
@@ -40,7 +51,7 @@ export async function status(env) {
       return json({ ...out, error: "not_configured" });
     }
   } catch (e) {
-    const how = env.FIVEM_ENDPOINT ? (/^https?:\/\/\d+\.\d+\.\d+\.\d+/.test(env.FIVEM_ENDPOINT) ? "FIVEM_ENDPOINT con IP directa (Cloudflare no lo permite)" : "FIVEM_ENDPOINT") : "FIVEM_CFX_CODE";
+    const how = env.FIVEM_HOST ? `FIVEM_HOST (${env.FIVEM_HOST})` : env.FIVEM_ENDPOINT ? (/^https?:\/\/\d+\.\d+\.\d+\.\d+/.test(env.FIVEM_ENDPOINT) ? "FIVEM_ENDPOINT con IP directa (Cloudflare no lo permite)" : "FIVEM_ENDPOINT") : "FIVEM_CFX_CODE";
     try {
       if (env.DB) await env.DB.prepare("INSERT INTO settings (key, value, updated) VALUES ('last_status_error', ?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated = excluded.updated")
         .bind(JSON.stringify({ via: how, error: String(e?.message || e).slice(0, 200) }), Date.now()).run();
