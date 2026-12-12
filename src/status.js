@@ -26,8 +26,15 @@ export async function status(env) {
   const out = { online: false, players: 0, max: 0, hostname: "GHOST ARENA", matches: null, updated: new Date().toISOString() };
   try {
     if (env.FIVEM_HOST) {
-      const r = await socketGet(env.FIVEM_HOST, "/dynamic.json");
-      if (r.status !== 200) throw new Error("HTTP " + r.status);
+      // Si FIVEM_HOST no trae puerto se prueba 30120 y luego 80
+      const hp = String(env.FIVEM_HOST);
+      const tries = /:\d+$/.test(hp) ? [hp] : [`${hp}:30120`, `${hp}:80`];
+      let r, last;
+      for (const t of tries) {
+        try { r = await socketGet(t, "/dynamic.json", 3500); if (r.status === 200) break; last = new Error(`${t} → HTTP ${r.status}`); r = null; }
+        catch (e) { last = e; r = null; }
+      }
+      if (!r) throw last;
       const d = JSON.parse(r.body);
       out.online = true;
       out.players = Number(d.clients) || 0;
