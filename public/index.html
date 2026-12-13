@@ -14,32 +14,35 @@
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
 <meta property="og:image" content="https://arena.ghostdev.store/assets/img/logo-arena.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Bangers&family=Luckiest+Guy&family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script>try{document.documentElement.dataset.mode=localStorage.getItem("ga_mode")||"cartoon"}catch(e){document.documentElement.dataset.mode="cartoon"}</script>
-<link rel="stylesheet" href="/assets/css/arena.css?v=20261213a">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Bangers&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/arena.css?v=20261213c">
 </head>
 <body>
 <div id="site-header"></div>
 <main id="main">
 
-<section class="hero">
+<section class="hero hero3d">
   <div class="hero-bg"><div class="hero-grid"></div></div>
+  <canvas class="hero3d-canvas" id="hero3d" aria-hidden="true"></canvas>
   <img class="hero-mark" src="/assets/img/logo-arena.webp" data-logo alt="">
   <div class="wrap">
-    <span class="eyebrow">PvP competitivo · FiveM</span>
-    <h1 class="display">Nadie te <em>ve</em> venir.</h1>
-    <p class="lead">Temporadas con premios reales, rangos por puntos, Hopouts 5v5, duelos y un torneo cada semana. Entra, sube y que te recuerden.</p>
-    <div class="hero-cta">
-      <a class="btn btn-gold" href="/como-jugar">Jugar ahora</a>
-      <a class="btn btn-ghost" href="/rankings">Ver rankings</a>
-    </div>
-    <div class="hero-meta">
-      <div><strong data-live="players">—</strong>Jugadores online</div>
-      <div><strong>4</strong>Modos</div>
-      <div><strong>10</strong>Rangos</div>
-      <div><strong>T01</strong>Temporada</div>
+    <div class="hero-copy">
+      <span class="eyebrow rv">Temporada 01 en curso · FiveM</span>
+      <h1 class="display split">Nadie te <em>ve</em> venir.</h1>
+      <p class="lead rv" style="--i:2">PvP competitivo con rangos por MMR, Hopouts 5v5, duelos, Crossfire, Facecheck y un torneo cada semana. Entra, sube y que te recuerden.</p>
+      <div class="hero-cta rv" style="--i:3">
+        <a class="btn btn-gold" href="/como-jugar">Jugar ahora</a>
+        <a class="btn btn-ghost" href="/rankings">Ver rankings</a>
+      </div>
+      <div class="hero-meta rv" style="--i:4">
+        <div><strong data-live="players" data-count>—</strong>Jugadores online</div>
+        <div><strong data-count="4">4</strong>Modos</div>
+        <div><strong data-count="10">10</strong>Rangos</div>
+        <div><strong>T01</strong>Temporada</div>
+      </div>
     </div>
   </div>
+  <div class="scroll-cue" aria-hidden="true"><i></i>SCROLL</div>
 </section>
 
 <div class="tapes" aria-hidden="true">
@@ -47,9 +50,16 @@
   <div class="tape tape-a"><div class="marquee" data-speed="1.2" data-dir="-1"><span>Aquí nadie descansa en paz</span><span>Ghost Arena</span><span>Hopouts 5v5</span><span>Rey de la Colina</span><span>Duelo 1v1</span><span>Clanes</span></div></div>
 </div>
 
+<section class="sec" id="resumen">
+  <div class="wrap">
+    <div class="sec-head rv"><div><div class="sec-num">00 · AHORA MISMO</div><h2 class="display split">La arena en vivo</h2></div><p>Todo lo que pasa en GHOST ARENA de un vistazo: quién manda, cuánta gente hay dentro y qué viene.</p></div>
+    <div class="bento" data-module="bento"></div>
+  </div>
+</section>
+
 <section class="sec" data-module="leaderboard">
   <div class="wrap">
-    <div class="sec-head rv"><div><div class="sec-num">01 · La cima</div><h2 class="display">Los que mandan</h2></div><p>El top de la temporada por modo. Los puntos suben y bajan cada partida: nadie tiene el puesto asegurado.</p></div>
+    <div class="sec-head rv"><div><div class="sec-num">01 · La cima</div><h2 class="display split">Los que mandan</h2></div><p>El top de la temporada por modo. Los puntos suben y bajan cada partida: nadie tiene el puesto asegurado.</p></div>
     <div class="tabs rv" role="tablist"></div>
     <div class="lb rv"></div>
     <div class="live rv"></div>
@@ -59,14 +69,14 @@
 
 <section class="sec">
   <div class="wrap">
-    <div class="sec-head rv"><div><div class="sec-num">02 · En cartel</div><h2 class="display">Próximas peleas</h2></div><a class="link-arrow" href="/eventos">Calendario completo</a></div>
+    <div class="sec-head rv"><div><div class="sec-num">02 · En cartel</div><h2 class="display split">Próximas peleas</h2></div><a class="link-arrow" href="/eventos">Calendario completo</a></div>
     <div class="ev rv" data-module="events"></div>
   </div>
 </section>
 
 <section class="sec">
   <div class="wrap">
-    <div class="sec-head rv"><div><div class="sec-num">03 · La tienda</div><h2 class="display">Equípate</h2></div><p>Compra tokens aquí con tu Discord. El staff aprueba el pago y te llegan solos al entrar al server.</p></div>
+    <div class="sec-head rv"><div><div class="sec-num">03 · La tienda</div><h2 class="display split">Equípate</h2></div><p>Compra tokens aquí con tu Discord. El staff aprueba el pago y te llegan solos al entrar al server.</p></div>
     <div class="rv" data-module="packs"></div>
     <div style="margin-top:28px" class="rv"><a class="link-arrow" href="/tienda">VIP, clanes y más</a></div>
   </div>
@@ -74,19 +84,30 @@
 
 <section class="sec">
   <div class="wrap">
-    <div class="sec-head rv"><div><div class="sec-num">04 · La comunidad</div><h2 class="display">Destacados y novedades</h2></div><a class="link-arrow" href="/comunidad#novedades">Todas las novedades</a></div>
+    <div class="sec-head rv"><div><div class="sec-num">04 · La comunidad</div><h2 class="display split">Destacados y novedades</h2></div><a class="link-arrow" href="/comunidad#novedades">Todas las novedades</a></div>
     <div class="comm rv" data-module="community"></div>
   </div>
 </section>
 <section class="sec">
   <div class="wrap">
-    <div class="sec-head rv"><div><div class="sec-num">05 · Discord</div><h2 class="display">Todo pasa aquí</h2></div><p>Lista de acceso, torneos, compras con el bot y soporte. Sin Discord no hay arena.</p></div>
+    <div class="sec-head rv"><div><div class="sec-num">05 · Discord</div><h2 class="display split">Todo pasa aquí</h2></div><p>Lista de acceso, torneos, compras con el bot y soporte. Sin Discord no hay arena.</p></div>
     <div class="rv" data-module="discord"></div>
   </div>
 </section>
 </main>
 <div id="site-footer"></div>
-<script src="/assets/js/config.js?v=20261213a"></script>
-<script src="/assets/js/arena.js?v=20261213a" defer></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script src="/assets/js/config.js?v=20261213c"></script>
+<script src="/assets/js/arena.js?v=20261213c" defer></script>
+<script type="module">
+  const c = document.getElementById("hero3d");
+  try {
+    const ok = !!document.createElement("canvas").getContext("webgl2");
+    if (ok) {
+      const { initHero3D } = await import("/assets/js/hero3d.js?v=20261213c");
+      await initHero3D(c, { onReady() { c.classList.add("ready"); c.closest(".hero").classList.add("has3d"); } });
+    }
+  } catch (e) { console.warn("[ARENA] 3D no disponible, se usa el logo 2D", e); }
+</script>
 </body>
 </html>

@@ -85,20 +85,10 @@
       <a class="logo" href="/" aria-label="${esc(A.brand)} inicio"><img src="${esc(A.logo)}" data-logo alt="">GHOST <b>ARENA</b></a>
       <nav class="nav" id="nav">${NAV.map(([l, h]) => `<a href="${h}"${location.pathname.replace(/\.html$/, "").replace(/\/$/, "") === h ? ' aria-current="page"' : ""}>${l}</a>`).join("")}</nav>
       <a class="status" href="/estado" id="srv-status" title="Estado del servidor"><i></i><span>consultando…</span></a>
-      <button class="mode-btn" id="mode-btn" type="button" aria-label="Cambiar estilo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3Z"/><circle cx="7.5" cy="11" r="1.2" fill="currentColor"/><circle cx="10.5" cy="7" r="1.2" fill="currentColor"/><circle cx="15" cy="7.5" r="1.2" fill="currentColor"/></svg><span></span></button>
       <a class="acct" id="acct" href="/auth/discord/login?next=${encodeURIComponent(location.pathname)}">${ICONS.discord}<span>Entrar</span></a>
       <a class="btn btn-gold btn-sm" href="${esc(joinUrl())}">Jugar</a>
       <button class="burger" aria-label="Menú" aria-controls="nav" aria-expanded="false"><span></span><span></span><span></span></button>
     </div></header>`;
-    const mb = $("#mode-btn");
-    const setMode = (m) => {
-      document.documentElement.dataset.mode = m;
-      try { localStorage.setItem("ga_mode", m); } catch {}
-      $("span", mb).textContent = m === "cartoon" ? "Cartoon" : "Clásico";
-      mb.setAttribute("aria-pressed", m === "cartoon");
-    };
-    setMode(document.documentElement.dataset.mode || "cartoon");
-    mb.addEventListener("click", () => setMode(document.documentElement.dataset.mode === "cartoon" ? "classic" : "cartoon"));
     const b = $(".burger");
     b.addEventListener("click", () => { const o = $("#nav").classList.toggle("open"); b.setAttribute("aria-expanded", o); });
   }
@@ -400,6 +390,55 @@
       setInterval(() => { if (!document.hidden && !box.querySelector("button:disabled")) load(); }, 20000);
     },
 
+    bento(el) {
+      const lb = top(), c = lb[0], r = c ? rankFor(c.points) : null, f = A.events.featured;
+      const fav = (n) => A.ranks.find((x) => x.tier === n);
+      el.innerHTML = `
+        <a class="card b-champ rv" href="/rankings" style="--i:0">
+          <div class="b-label">#1 de la temporada</div>
+          ${c ? `<div class="rkwrap">${rankIcon(r.tier, "xl")}</div>
+            <div class="who">${avatar(c.name, true, c.avatar)}<div><div class="nm">${esc(c.name)}</div><div class="mono" style="color:${A.tiers[r.tier].color};font-size:12px;letter-spacing:.14em;margin-top:6px">${esc(r.name.toUpperCase())}${A.tiers[r.tier].star ? " ★" : ""}</div></div></div>
+            <div class="mini"><div><b data-count="${c.points}">${nf(c.points)}</b>Puntos</div><div><b>${c.wr}%</b>Victorias</div><div><b data-count="${c.matches}">${nf(c.matches)}</b>Partidas</div></div>`
+          : `<div class="nm" style="font-family:var(--display);font-size:40px;color:#fff">Sin campeón aún</div><p class="mute">Cuando se jueguen partidas, aquí aparece el #1.</p>`}
+        </a>
+        <div class="card b-live rv" style="--i:1">
+          <div class="b-label"><span class="dot"></span>Servidor en vivo</div>
+          <div class="b-big"><span data-live="players" data-count>${A.live.players ?? "—"}</span><small>/ <span data-live="max">${A.live.max || 48}</span></small></div>
+          <div class="meter"><i data-live="meter"></i></div>
+          <div class="mute" style="font-size:13px"><b data-live="matches" style="color:#fff">${A.live.matches ?? 0}</b> jugando partida ahora mismo</div>
+        </div>
+        <a class="card b-dc rv" href="${esc(A.discord)}" target="_blank" rel="noopener" style="--i:2">
+          <div class="b-label">Discord</div>
+          <div style="display:flex;align-items:center;gap:14px"><span class="dc-av" data-dc="icon">${ICONS.discord}</span><div><b style="font-size:16px" data-dc="name">GHOST ARENA</b><div class="mute" style="font-size:12.5px"><span data-dc="members">—</span> miembros</div></div></div>
+          <div class="mute" style="font-size:13px;margin-top:auto"><span style="color:var(--ok)">●</span> <b data-dc="online" style="color:#fff">—</b> en línea</div>
+        </a>
+        <a class="card b-ev rv" href="/eventos" style="--i:3">
+          <div class="b-label">Próximo torneo</div>
+          <div class="ev-t">${esc(f.title)}</div><div class="mute" style="font-size:13.5px">${esc(f.subtitle)} · ${esc(f.prize)}</div>
+          <div class="meter" style="margin-top:auto"><i style="--w:${Math.round((f.registered / f.slots) * 100)}%"></i></div>
+          <div class="mono mute" style="font-size:11px;letter-spacing:.12em">${f.registered}/${f.slots} EQUIPOS · ${esc(f.date).toUpperCase()}</div>
+        </a>
+        <a class="card b-shop rv" href="/tienda" style="--i:4">
+          <div class="b-label">Tienda</div>
+          <div class="b-big" style="font-size:44px">TOKENS</div><div class="mute" style="font-size:13px">desde <b style="color:var(--gold2)">${esc((A.store.packs[0] || {}).price || "")}</b></div>
+          <img class="stack" src="/assets/img/coins/stack-4.webp" alt="">
+        </a>
+        <a class="card b-ranks rv" href="/rankings#rangos" style="--i:5">
+          <div class="b-label">10 rangos · Bronze → Leyenda</div>
+          <div class="rk-row">${["bronze", "gold", "diamond", "master", "elite", "legend"].map((t, k) => `<span class="lbl" style="color:${A.tiers[t].color}">${rankIcon(t, k === 5 ? "lg" : "md")}${esc(A.tiers[t].label)}</span>`).join("")}</div>
+        </a>
+        <div class="card b-play rv" style="--i:6">
+          <div class="b-label">Cómo entrar</div>
+          <ol><li>Únete al Discord y verifícate</li><li>Abre FiveM y conéctate al server</li><li>Escribe <code>/pvp</code> y entra a la cola</li></ol>
+          <a class="btn btn-gold btn-sm" href="/como-jugar" style="margin-top:auto;align-self:flex-start">Guía completa</a>
+        </div>`;
+      const meter = () => {
+        const m = $('[data-live="meter"]', el); if (m) m.style.setProperty("--w", `${Math.min(100, ((A.live.players || 0) / (A.live.max || 48)) * 100)}%`);
+        const mx = $('[data-live="max"]', el); if (mx && A.live.max) mx.textContent = A.live.max;
+      };
+      meter(); document.addEventListener("arena:status", meter);
+    },
+
     "status-big"(el) {
       el.innerHTML = `<div class="card"><span class="mono mute">ESTADO</span><div class="v" data-live="state">—</div></div>
         <div class="card"><span class="mono mute">JUGADORES</span><div class="v" data-live="players">—</div></div>
@@ -487,6 +526,48 @@
     hero.addEventListener("pointerleave", () => { mark.style.setProperty("--hx", "0deg"); mark.style.setProperty("--hy", "0deg"); });
   }
 
+  /* ---------- efectos premium ---------- */
+  function countTo(el, n) {
+    n = Number(n); if (!isFinite(n)) { el.textContent = "—"; return; }
+    const from = Number(String(el.textContent).replace(/[^\d]/g, "")) || 0, t0 = performance.now(), d = 1100;
+    const step = (t) => { const k = Math.min(1, (t - t0) / d), e = 1 - Math.pow(1 - k, 3); el.textContent = nf(Math.round(from + (n - from) * e)); if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  }
+  function splitText(h) {
+    if (h.dataset.splitDone) return; h.dataset.splitDone = 1;
+    let i = 0;
+    const wrap = (html) => `<span class="w"><span style="--wi:${i++}">${html}</span></span>`;
+    h.innerHTML = [...h.childNodes].map((n) => n.nodeType === 3
+      ? n.textContent.split(/(\s+)/).map((w) => (/^\s+$/.test(w) || !w ? w : wrap(esc(w)))).join("")
+      : wrap(n.outerHTML)).join("");
+  }
+  function effects() {
+    // barra de progreso + header al hacer scroll
+    const bar = document.createElement("div"); bar.className = "progress"; document.body.appendChild(bar);
+    const hdr = $(".hdr");
+    const onScroll = () => {
+      const max = document.documentElement.scrollHeight - innerHeight;
+      bar.style.setProperty("--p", max > 0 ? (scrollY / max).toFixed(4) : 0);
+      hdr?.classList.toggle("scrolled", scrollY > 30);
+    };
+    addEventListener("scroll", onScroll, { passive: true }); onScroll();
+    // foco dorado que sigue al ratón en las tarjetas
+    document.addEventListener("pointermove", (e) => {
+      const c = e.target.closest?.(".card"); if (!c) return;
+      const r = c.getBoundingClientRect();
+      c.style.setProperty("--mx", `${e.clientX - r.left}px`); c.style.setProperty("--my", `${e.clientY - r.top}px`);
+    }, { passive: true });
+    // títulos que se revelan palabra a palabra
+    $$(".split").forEach((h) => { splitText(h); io.observe(h); });
+    // contadores
+    const cio = new IntersectionObserver((es) => es.forEach((e) => {
+      if (!e.isIntersecting) return; cio.unobserve(e.target);
+      const v = e.target.dataset.count; if (v) { e.target.textContent = "0"; countTo(e.target, v); }
+    }), { threshold: 0.4 });
+    $$("[data-count]").forEach((x) => cio.observe(x));
+    if (!document.startViewTransition) document.documentElement.classList.add("page-enter");
+  }
+
   async function boot() {
     // Si apiBase está configurado, el server devuelve un JSON con las mismas
     // claves que config.js (leaderboard, live, events, community...) y se mezcla aquí.
@@ -508,6 +589,7 @@
     tapes();
     heroLogo();
     $$(".rv").forEach((x) => io.observe(x));
+    effects();
     status();
   }
 
@@ -527,7 +609,9 @@
       if (!r.ok) throw 0;
       const s = await r.json();
       if (pill) { pill.className = "status " + (s.online ? "on" : "off"); $("span", pill).textContent = s.online ? `${s.players}/${s.max} en línea` : "offline"; }
-      $$('[data-live="players"]').forEach((x) => (x.textContent = s.online ? s.players : "0"));
+      $$('[data-live="players"]').forEach((x) => countTo(x, s.online ? s.players : 0));
+      A.live = { ...A.live, players: s.online ? s.players : 0, max: s.max || A.live.max, online: s.online };
+      document.dispatchEvent(new CustomEvent("arena:status", { detail: s }));
       $$('[data-live="state"]').forEach((x) => { x.textContent = s.online ? "Online" : "Offline"; x.style.color = s.online ? "var(--ok)" : "var(--red)"; });
       if (s.matches != null) $$('[data-live="matches"]').forEach((x) => (x.textContent = s.matches));
     } catch {
