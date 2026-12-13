@@ -422,7 +422,7 @@ code{font-family:var(--mono);background:rgba(255,255,255,.06);padding:1px 6px;bo
    contornos gruesos, sombras duras, esquinas redondas, rebotes
    ============================================================ */
 :root[data-mode="cartoon"]{
-  --display:"Luckiest Guy","Evogria",system-ui,sans-serif;
+  --display:"Bangers","Luckiest Guy","Evogria",system-ui,sans-serif;
   --body:"Fredoka",system-ui,sans-serif;
   --mono:"Fredoka",system-ui,sans-serif;
   --ink:#050505; --r:16px; --o:3px;
@@ -431,7 +431,9 @@ code{font-family:var(--mono);background:rgba(255,255,255,.06);padding:1px 6px;bo
 }
 [data-mode="cartoon"] body{font-weight:500;background-color:var(--bg);
   background-image:radial-gradient(rgba(200,160,42,.09) 1.4px,transparent 1.6px);background-size:22px 22px}
-[data-mode="cartoon"] .display,[data-mode="cartoon"] h1,[data-mode="cartoon"] h2,[data-mode="cartoon"] h3,[data-mode="cartoon"] h4{font-family:var(--display);font-weight:400;letter-spacing:.02em}
+[data-mode="cartoon"] .display,[data-mode="cartoon"] h1,[data-mode="cartoon"] h2,[data-mode="cartoon"] h3,[data-mode="cartoon"] h4{font-family:var(--display);font-weight:400;letter-spacing:.045em}
+[data-mode="cartoon"] .hero h1{font-size:clamp(64px,12.5vw,190px)}
+[data-mode="cartoon"] .sec-head h2{font-size:clamp(46px,6.8vw,96px)}
 
 /* títulos de cómic: contorno negro + sombra dorada */
 [data-mode="cartoon"] .hero h1,[data-mode="cartoon"] .page-hero h1,[data-mode="cartoon"] .sec-head h2,[data-mode="cartoon"] .connect h2{
