@@ -711,3 +711,12 @@ section.sec+section.sec{border-top:1px solid transparent;background:linear-gradi
   .b-ranks .rk-row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 8px;justify-items:center}
   .b-ranks .rk-row span.lbl:last-child{grid-column:span 3}
 }
+/* Bangers en menú, botones, pestañas y cuenta */
+.nav a,.mnav a,.btn,.tab,.acct,.link-arrow{font-family:var(--display)!important;font-weight:400!important;text-transform:uppercase}
+.nav a{font-size:17px;letter-spacing:.07em}
+.btn{font-size:17px;letter-spacing:.08em}
+.btn-sm{font-size:15px}
+.tab{font-size:15px;letter-spacing:.07em}
+.acct{font-size:15px;letter-spacing:.06em}
+.link-arrow{font-size:15px;letter-spacing:.07em}
+.status{font-family:var(--display)!important;font-size:15px;letter-spacing:.06em}
